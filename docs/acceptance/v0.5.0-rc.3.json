@@ -9,8 +9,5 @@
   "build": "not_run",
   "realPlatform": "not_verified",
   "releaseGate": "blocked",
-  "blockers": [
-    "automated-verification",
-    "real-platform-acceptance"
-  ]
+  "blockers": ["automated-verification", "real-platform-acceptance"]
 }

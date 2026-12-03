@@ -1,0 +1,16 @@
+{
+  "version": "0.5.0-rc.3",
+  "typecheck": "not_run",
+  "unit": "not_run",
+  "integration": "not_run",
+  "e2e": "not_run",
+  "security": "not_run",
+  "licenses": "not_run",
+  "build": "not_run",
+  "realPlatform": "not_verified",
+  "releaseGate": "blocked",
+  "blockers": [
+    "automated-verification",
+    "real-platform-acceptance"
+  ]
+}

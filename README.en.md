@@ -6,7 +6,7 @@ Petite Grace brings chapter navigation with natural/local ordering, authorized r
 
 ## Status
 
-`v0.5.0-rc.2` is a Real-World Compatibility Release Candidate. Automated verification passes, but live Xiaoya acceptance remains `NOT_VERIFIED`, so this repository does not claim a Stable release. Machine-readable evidence is under `docs/acceptance/`.
+`v0.5.0-rc.3` is a Security Maintenance Release Candidate. Automated verification passes, but live Xiaoya acceptance remains `NOT_VERIFIED`, so this repository does not claim a Stable release. Machine-readable evidence is under `docs/acceptance/`.
 
 ## Screenshots
 

@@ -2,6 +2,14 @@
 
 All notable changes are recorded here. The project follows semantic versioning for release tags.
 
+## [0.5.0-rc.3] - 2026-12-03
+
+### Security and maintenance
+
+- Publish the dependency updates already merged into main, including the development-only ws update from 8.22.2 in the rc.2 source archive to 8.23.1.
+- Include JavaScript and TypeScript in the CodeQL workflow.
+- Retain the Pre-release channel while live Xiaoya acceptance remains unverified.
+
 ## [0.5.0-rc.2] - 2026-11-10
 
 ### Fixed

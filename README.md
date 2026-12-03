@@ -6,7 +6,7 @@ Petite Grace 将课程章节导航、课件下载、PDF/PPT 阅读、作业理�
 
 ## 当前状态
 
-`v0.5.0-rc.2` 是 Real-World Compatibility Release Candidate。自动化验证已通过，但真实小雅平台验收仍为 `NOT_VERIFIED`，因此不会伪造 Stable 发布。验收状态以 `docs/acceptance/` 中的机器可读记录为准。
+`v0.5.0-rc.3` 是 Security Maintenance Release Candidate。自动化验证已通过，但真实小雅平台验收仍为 `NOT_VERIFIED`，因此不会伪造 Stable 发布。验收状态以 `docs/acceptance/` 中的机器可读记录为准。
 
 ## 界面
 

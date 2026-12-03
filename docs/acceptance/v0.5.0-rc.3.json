@@ -1,13 +1,24 @@
 {
   "version": "0.5.0-rc.3",
-  "typecheck": "not_run",
-  "unit": "not_run",
-  "integration": "not_run",
-  "e2e": "not_run",
-  "security": "not_run",
-  "licenses": "not_run",
-  "build": "not_run",
+  "typecheck": "passed",
+  "unit": "passed",
+  "integration": "passed",
+  "e2e": "passed",
+  "security": "passed",
+  "licenses": "passed",
+  "build": "passed",
   "realPlatform": "not_verified",
   "releaseGate": "blocked",
-  "blockers": ["automated-verification", "real-platform-acceptance"]
+  "blockers": ["real-platform-acceptance"],
+  "generatedAt": "2026-12-03T15:38:30.711310+00:00",
+  "evidence": {
+    "sourceCommit": "66cfd7fe98c1e9a3ad99486eceb1f7d0fc9a8693",
+    "ci": "https://github.com/styayur/petite-grace/actions/runs/47140476061",
+    "e2e": "https://github.com/styayur/petite-grace/actions/runs/47140476806",
+    "security": "https://github.com/styayur/petite-grace/actions/runs/47140476382",
+    "unitIntegrationPassed": 45,
+    "e2ePassed": 8,
+    "e2eSkipped": 1,
+    "e2eSkipReason": "Optional screenshot capture requires CAPTURE_SCREENSHOTS"
+  }
 }

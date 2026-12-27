@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
 import { CourseSidebar } from "../library/CourseSidebar";
 import { AnnotationPanel } from "../annotations/AnnotationPanel";
 import type { Annotation } from "../annotations/types";
@@ -443,7 +443,8 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
     void refreshDueReviewCount();
   }, []);
 
-  useEffect(() => {
+  // A second shortcut can arrive as soon as the new panel state is visible.
+  useLayoutEffect(() => {
     const handler = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;

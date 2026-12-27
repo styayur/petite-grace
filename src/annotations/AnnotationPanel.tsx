@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Annotation } from "./types";
 
 interface AnnotationPanelProps {
@@ -26,7 +26,7 @@ export function AnnotationPanel({
   const selected = annotations.find((annotation) => annotation.id === selectedAnnotationId) ?? null;
   const [note, setNote] = useState(selected?.note ?? "");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setNote(selected?.note ?? "");
   }, [selected?.id, selected?.note]);
 

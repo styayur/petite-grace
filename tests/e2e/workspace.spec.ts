@@ -67,6 +67,8 @@ test("creates, edits and restores a PDF highlight annotation", async ({ page }) 
 
   await page.getByLabel("当前标注注释").fill("需要复习的定义");
   await page.getByRole("button", { name: "保存", exact: true }).click();
+  // The preview changes only after the repository write completes.
+  await expect(page.locator(".pg-annotation-note-preview")).toHaveText("需要复习的定义");
   await page.reload();
   await expect(page.locator(".pg-annotation-item")).toHaveCount(1);
   await page.locator(".pg-annotation-item").click();

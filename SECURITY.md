@@ -2,7 +2,7 @@
 
 ## Reporting
 
-Please report security issues privately through GitHub Security Advisories on `styayur/petite-grace`. Do not include live session cookies, API keys, or private course files in an issue.
+[Report a vulnerability privately](https://github.com/styayur/petite-grace/security/advisories/new). Include the userscript version and browser. Reports cover the latest published candidate and the current main branch. Do not include live session cookies, API keys, or private course files in an issue.
 
 ## Security boundaries
 

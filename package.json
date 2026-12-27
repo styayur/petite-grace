@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "A lightweight, privacy-first course companion for Xiaoya learning platform.",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "https://github.com/styayur/petite-grace.git"

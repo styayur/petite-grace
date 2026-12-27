@@ -57,4 +57,4 @@ npm run build
 
 ## 许可证
 
-MIT。第三方依赖和参考项目说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+[AGPL-3.0-only](LICENSE)。[授权范围](LICENSING.md)。第三方依赖和参考项目说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

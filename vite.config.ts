@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import pkg from "./package.json";
@@ -5,6 +7,8 @@ import pkg from "./package.json";
 const userscriptHeader = `// ==UserScript==
 // @name         Petite Grace
 // @namespace    https://github.com/styayur/petite-grace
+// @license      AGPL-3.0-only
+// @source       https://github.com/styayur/petite-grace/archive/${execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()}.zip
 // @version      ${pkg.version}
 // @description  Lightweight course companion for Xiaoya learning platform
 // @match        https://*.ai-augmented.com/*
@@ -34,7 +38,15 @@ const userscriptHeaderPlugin = {
   generateBundle(_options: unknown, bundle: Record<string, { type: string; code?: string }>) {
     const chunk = bundle["petite-grace.user.js"];
     if (chunk?.type === "chunk" && typeof chunk.code === "string") {
-      chunk.code = `${userscriptHeader}\n${chunk.code}`;
+      const notices = ["LICENSE", "LICENSES/MIT.txt", "LICENSING.md", "THIRD_PARTY_NOTICES.md"];
+      for (const name of Object.keys(pkg.dependencies)) {
+        const dir = "node_modules/" + name;
+        const file = readdirSync(dir).find((f) => /^licen[cs]e(\.(txt|md))?$/i.test(f));
+        if (!file) throw new Error("Missing license for " + name);
+        notices.push(dir + "/" + file);
+      }
+      const text = notices.map((file) => file + "\n" + readFileSync(file, "utf8")).join("\n\n");
+      chunk.code = `${userscriptHeader}\n${chunk.code}\n/*!\n${text.replaceAll("*/", "* /")}\n*/\n`;
     }
   },
 };

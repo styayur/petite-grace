@@ -1,0 +1,14 @@
+{
+  "baseline": "138b2692fa8e80c710fc974405295de11b6d7809",
+  "application": "AGPL-3.0-only",
+  "applicationFiles": ["src/**", "vite.config.ts"],
+  "retainedMIT": ["scripts/**", "tests/**", "docs/**"],
+  "excludedFromDefaults": ["node_modules/**"],
+  "precedence": [
+    "third-party and explicit grants",
+    "excludedFromDefaults",
+    "retainedMIT",
+    "applicationFiles"
+  ],
+  "unmatched": "review original grant"
+}

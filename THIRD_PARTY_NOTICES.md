@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Petite Grace is MIT licensed. This file records runtime dependencies and the reference projects reviewed before implementation.
+Petite Grace ships under AGPL-3.0-only. See [licensing boundaries](LICENSING.md). This file records runtime dependencies and the reference projects reviewed before implementation.
 
 ## Runtime dependencies
 
@@ -40,7 +40,7 @@ The following projects were reviewed for data structures, interaction patterns, 
 ### Readest
 
 - URL: https://github.com/readest/readest
-- License: AGPL-3.0
+- Reference only. GNU Affero GPL v3, version option unverified.
 
 Readest is used only as a UX and architecture reference. No Readest source code is copied or linked into Petite Grace. Its AGPL license therefore does not apply to this repository. Any future source reuse requires a separate compatibility review.
 

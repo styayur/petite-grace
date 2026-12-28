@@ -52,7 +52,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           cp petite-grace.user.js petite-grace.meta.js "petite-grace-${RELEASE_TAG}-source.zip" SHA256SUMS.txt "acceptance-${RELEASE_TAG#v}.json" ../bundle/
           cp "../docs/releases/$RELEASE_TAG.md" ../bundle/notes.md
-      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           directory: bundle
           inputs: |
@@ -79,7 +79,7 @@ jobs:
           name: release-bundle
           path: artifacts
       - run: mv artifacts/notes.md "$RUNNER_TEMP/notes.md"
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: candidate
           directory: artifacts
@@ -104,7 +104,7 @@ jobs:
       - working-directory: artifacts
         run: sha256sum -c SHA256SUMS.txt
       - run: mv artifacts/notes.md "$RUNNER_TEMP/notes.md"
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: preflight
           directory: artifacts
@@ -132,7 +132,7 @@ jobs:
             --title "Petite Grace ${RELEASE_TAG}" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             "${flags[@]}"
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: published
           directory: artifacts

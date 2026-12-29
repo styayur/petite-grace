@@ -41,6 +41,18 @@ function asBoolean(value: unknown): boolean {
   return value === true || value === 1 || value === "1" || value === "true";
 }
 
+export function downloadPermission(record: RawRecord): boolean | undefined {
+  const flags = [record.can_download, record.download_permission, record.canDownload].filter(
+    (v) => v != null,
+  );
+  if (
+    asBoolean(record.preview_only) ||
+    asBoolean(record.is_preview) ||
+    flags.some((v) => !asBoolean(v))
+  )
+    return false;
+  return flags.length ? true : undefined;
+}
 function parseOrder(record: RawRecord): number | null {
   for (const field of ORDER_FIELDS) {
     const value = record[field];
@@ -270,6 +282,7 @@ export function mapCourseSnapshot(input: {
           asString(record.fileId),
         videoId: asString(record.video_id) ?? asString(record.videoId),
         url: asString(record.url) ?? asString(record.file_url) ?? null,
+        downloadAllowed: downloadPermission(record),
         sourceMetadata: {
           type: asString(record.type),
           groupId: asString(record.group_id) ?? asString(record.groupId),

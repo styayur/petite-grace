@@ -126,8 +126,8 @@ export class DownloadQueue {
     try {
       const response = await this.fetchImpl(task.url, {
         credentials: "omit",
-        redirect: "follow",
-        signal: controller.signal,
+        redirect: "error",
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const totalHeader = Number(response.headers.get("content-length") ?? "0");
@@ -155,6 +155,9 @@ export class DownloadQueue {
           updatedAt: new Date().toISOString(),
         });
       }
+      if (total && !response.headers.has("content-encoding") && loaded !== total)
+        throw new Error("文件不完整");
+      controller.signal.throwIfAborted();
       const blob = new Blob(chunks, {
         type: response.headers.get("content-type") ?? "application/octet-stream",
       });

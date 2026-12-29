@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-rc.4 · Foundation (unreleased)
+
+- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit.
+
 All notable changes are recorded here. The project follows semantic versioning for release tags.
 
 ## [0.5.0-rc.3] - 2026-12-03

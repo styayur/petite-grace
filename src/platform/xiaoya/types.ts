@@ -49,6 +49,7 @@ export interface ResourceRecord {
   quoteId: string | null;
   videoId?: string | null;
   url: string | null;
+  downloadAllowed?: boolean;
   sourceMetadata: Record<string, unknown>;
 }
 

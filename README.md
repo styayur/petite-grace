@@ -18,7 +18,7 @@ Search PDFs, resume MP4/HLS playback or preview basic PPTX layouts. Animations, 
 
 ## Privacy
 
-External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. Keys stay in local IndexedDB and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
+External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. In development builds, keys stay in page-session memory and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
 
 [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Provider settings](docs/assets/screenshots/ai-settings.png)
 

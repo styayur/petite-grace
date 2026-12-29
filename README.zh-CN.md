@@ -45,7 +45,7 @@ npm run build
 
 - 登录凭证只在当前页面会话中临时使用，不写入日志、导出文件或 IndexedDB。
 - 外部 AI 请求必须由用户显式启用，并且只发送当前题目或明确选择的最小上下文。
-- API Key 仅保存在本机 IndexedDB，默认不进入数据导出。
+- 开发版的 API Key 仅保存在当前页面内存，默认不进入数据导出。
 - 第三方课件预览默认关闭。
 - 详见 [PRIVACY.md](PRIVACY.md) 与 [SECURITY.md](SECURITY.md)。
 

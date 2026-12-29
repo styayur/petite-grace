@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0-alpha.1 · Silhouette (unreleased)
+
+- Silent launch, keyboard palette and local focus recovery. Alt+G opens commands and Alt+Shift+G opens the workspace.
+
 ## 0.5.0-rc.4 · Foundation (unreleased)
 
 - Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit.

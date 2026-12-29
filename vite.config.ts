@@ -13,10 +13,8 @@ const userscriptHeader = `// ==UserScript==
 // @description  Lightweight course companion for Xiaoya learning platform
 // @match        https://*.ai-augmented.com/*
 // @icon         https://www.ai-augmented.com/static/logo3.1dbbea8f.png
-// @grant        GM_download
+// @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
-// @grant        GM_getValue
-// @grant        GM_setValue
 // @connect      ai-augmented.com
 // @connect      *.ai-augmented.com
 // @connect      *.aliyuncs.com
@@ -30,6 +28,7 @@ const userscriptHeader = `// ==UserScript==
 // @connect      api.groq.com
 // @connect      openrouter.ai
 // @connect      generativelanguage.googleapis.com
+// @noframes
 // @run-at       document-idle
 // ==/UserScript==`;
 

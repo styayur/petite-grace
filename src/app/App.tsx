@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useRef, useLayoutEffect, useMemo, useState } from "preact/hooks";
 import { CourseSidebar } from "../library/CourseSidebar";
 import { AnnotationPanel } from "../annotations/AnnotationPanel";
 import type { Annotation } from "../annotations/types";
@@ -51,6 +51,7 @@ import {
 import baseStyles from "../ui/base.css?inline";
 
 interface AppProps {
+  initialAction?: import("../ui/Palette").Action;
   adapter: CourseAdapter;
   initialCourse?: CourseSnapshot;
   onClose?: () => void;
@@ -61,14 +62,19 @@ interface Notice {
   tone: "info" | "error";
 }
 
-export function App({ adapter, initialCourse, onClose }: AppProps) {
+export function App({ adapter, initialCourse, initialAction, onClose }: AppProps) {
+  const shell = useRef<HTMLDivElement>(null);
   const [course, setCourse] = useState<CourseSnapshot | null>(initialCourse ?? null);
+  useEffect(() => {
+    if (initialAction === "search" && course)
+      shell.current?.querySelector<HTMLInputElement>(`[aria-label="搜索章节或资源"]`)?.focus();
+  }, [initialAction, course?.courseId]);
   const [loading, setLoading] = useState(!initialCourse);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [selectedResourceId, setSelectedResourceId] = useState<string | null>(null);
   const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(() => window.innerWidth > 900);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [tasks, setTasks] = useState<DownloadTask[]>([]);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
@@ -78,7 +84,7 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
   const [focusModePanels, setFocusModePanels] = useState({ left: true, right: true });
   const [providerConfigs, setProviderConfigs] = useState<ProviderConfig[]>([]);
   const [showAiSettings, setShowAiSettings] = useState(false);
-  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(initialAction === "review");
   const [dueReviewCount, setDueReviewCount] = useState(0);
   const [readerPreferences, setReaderPreferences] = useState<ReaderPreferencesValue>(
     DEFAULT_READER_PREFERENCES,
@@ -432,16 +438,19 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
   // A second shortcut can arrive as soon as the new panel state is visible.
   useLayoutEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       const target = event.composedPath()[0] as HTMLElement | null;
-      if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey)
-        return;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.key === "Escape") {
+        event.preventDefault();
         if (showReaderPreferences) setShowReaderPreferences(false);
         else if (showAiSettings) setShowAiSettings(false);
         else if (reviewOpen) setReviewOpen(false);
+        else onClose?.();
         return;
       }
+      if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey)
+        return;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.key.toLowerCase() === "f") {
         event.preventDefault();
         toggleFocusMode();
@@ -450,8 +459,9 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
         openReview();
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    const scope = shell.current?.getRootNode() instanceof ShadowRoot ? shell.current! : window;
+    scope.addEventListener("keydown", handler as EventListener);
+    return () => scope.removeEventListener("keydown", handler as EventListener);
   }, [
     showReaderPreferences,
     showAiSettings,
@@ -519,7 +529,9 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
 
   return (
     <div
+      ref={shell}
       class="pg-shell"
+      tabIndex={-1}
       data-left={leftOpen ? "open" : "closed"}
       data-theme={theme}
       style={`--pg-reader-font-scale:${readerPreferences.fontScale};--pg-reader-line-height:${readerPreferences.lineHeight}`}
@@ -645,7 +657,7 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
           />
         ) : leftOpen ? (
           <aside class="pg-sidebar">
-            <div class="pg-empty">正在加载章节…</div>
+            <div class="pg-empty">{loading ? "正在加载章节…" : "打开小雅课程后查看目录"}</div>
           </aside>
         ) : null}
 

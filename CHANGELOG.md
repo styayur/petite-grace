@@ -2,6 +2,7 @@
 
 ## 0.8.0-alpha.1 · Duplex (unreleased)
 
+- Save PDF bookmarks and video notes locally. Stream original files into a user-selected directory with an incremental checksum. Distinguish retried traffic from completed bytes.
 - Add an unpacked Manifest V3 build with no extra API permissions, toolbar activation, shared learning records, explicit backup preview and atomic conflict-preserving import.
 - The script and extension share same-origin IndexedDB. Refresh tabs after changing runtime. Stable distribution requires recorded live evidence.
 
@@ -17,7 +18,7 @@
 
 - Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit.
 
-All notable changes are recorded here. The project follows semantic versioning for release tags.
+All notable changes are recorded here. The project uses [ZeroVer](docs/VERSIONING.md) for release tags.
 
 ## [0.5.0-rc.3] - 2026-12-03
 

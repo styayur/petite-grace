@@ -6,7 +6,7 @@ import {
   compareChapterTitles,
   moveChapterInOrder,
   parseChapterNumber,
-} from "../../src/platform/xiaoya/ordering";
+} from "../../src/course/ordering";
 
 function courseWith(titles: Array<{ id: string; name: string; sort?: number }>) {
   return mapCourseSnapshot({

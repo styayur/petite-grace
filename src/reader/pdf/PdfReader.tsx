@@ -1,3 +1,4 @@
+import { Bookmarks } from "../Bookmarks";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { Annotation } from "../../annotations/types";
@@ -6,7 +7,7 @@ import {
   createAnnotation,
   reanchorAnnotations,
 } from "../../annotations/service";
-import type { CourseAdapter, ResourceRecord } from "../../platform/xiaoya/types";
+import type { CourseAdapter, ResourceRecord } from "../../course/types";
 import { readingRepository } from "../../storage/repositories";
 import type { PdfLayout, ReadingState, ZoomMode } from "../types";
 import { loadPdfJs, releasePdfJsWorker } from "./pdfjs";
@@ -537,6 +538,11 @@ export function PdfReader({
   return (
     <div class="pg-pdf-reader">
       <div class="pg-reader-toolbar" role="toolbar" aria-label="PDF 阅读工具栏">
+        <Bookmarks
+          id={resource.courseId + ":" + resource.id}
+          position={() => currentPage}
+          jump={jumpToPage}
+        />
         <button
           class="pg-button"
           type="button"

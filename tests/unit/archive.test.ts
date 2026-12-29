@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { plan, compare, groups, LIMIT, clean } from "../../src/archives/plan";
 import { mapCourseSnapshot } from "../../src/platform/xiaoya/mapping";
-import { parseChapterNumber } from "../../src/platform/xiaoya/ordering";
+import { parseChapterNumber } from "../../src/course/ordering";
 it.each([0, 1, 100, 1000, 10000])(
   "preserves %i ordered resources with distinct safe paths",
   (n) => {

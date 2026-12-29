@@ -1,11 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Snapshot } from "../archives/plan";
 import type { Result } from "../archives/engine";
-import { dbPromise } from "../storage/db";
+import { database } from "../storage/db";
 import { formatBytes } from "../ui/format";
 import { DataControls } from "../storage/DataControls";
 export async function library() {
-  const db = await dbPromise;
+  const db = await database();
   const settings = new Map((await db.getAll("settings")).map((row) => [row.key, row.value]));
   const history = Array.from(settings)
     .flatMap(([key, rows]) =>

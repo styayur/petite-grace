@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import type { CourseSnapshot, ResourceRecord } from "../platform/xiaoya/types";
-import type { ChapterOrderDirection, CourseSortMode } from "../platform/xiaoya/ordering";
+import type { CourseSnapshot, ResourceRecord } from "../course/types";
+import type { ChapterOrderDirection, CourseSortMode } from "../course/ordering";
 import { downloadIcon, resourceKindLabel, searchIcon } from "./sidebar-utils";
 import { ChevronDown, ChevronRight, DownloadIcon, SearchIcon } from "../ui/icons";
 import { resourceKindLabel as kindLabel } from "../ui/format";

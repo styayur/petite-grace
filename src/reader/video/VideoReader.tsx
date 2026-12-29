@@ -1,9 +1,6 @@
+import { Bookmarks } from "../Bookmarks";
 import { useEffect, useRef, useState } from "preact/hooks";
-import type {
-  AuthorizedPlayback,
-  CourseAdapter,
-  ResourceRecord,
-} from "../../platform/xiaoya/types";
+import type { AuthorizedPlayback, CourseAdapter, ResourceRecord } from "../../course/types";
 import { settingsRepository } from "../../storage/repositories";
 
 interface VideoReaderProps {
@@ -33,9 +30,10 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
         throw new Error("当前平台适配器不支持视频播放");
       }
       const resolved = await adapter.resolveVideoPlayback(resource);
-      setPlayback(resolved);
+
       const position = await settingsRepository.get(positionKey(resource), 0);
       setSavedPosition(Number(position) || 0);
+      setPlayback(resolved);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "视频授权失败");
     } finally {
@@ -114,7 +112,7 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
     const video = videoRef.current;
     if (!video) return;
     video.playbackRate = playbackRate;
-  }, [playbackRate]);
+  }, [playbackRate, playback]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -138,7 +136,7 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
     if (!video) return;
     let lastSaved = 0;
     const save = () => {
-      if (!Number.isFinite(video.currentTime)) return;
+      if (video.readyState === 0 || !Number.isFinite(video.currentTime) || video.ended) return;
       void settingsRepository.put(positionKey(resource), video.currentTime);
       lastSaved = video.currentTime;
     };
@@ -157,7 +155,7 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
       video.removeEventListener("pause", save);
       video.removeEventListener("ended", onEnded);
     };
-  }, [resource.id]);
+  }, [resource.id, loading, playback]);
 
   const fullscreen = async () => {
     const video = videoRef.current;
@@ -242,6 +240,14 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
       <div class="pg-video-toolbar" role="toolbar" aria-label="视频播放工具栏">
         <strong title={resource.title}>{resource.title}</strong>
         <span class="pg-spacer" />
+        <Bookmarks
+          video
+          id={resource.courseId + ":" + resource.id}
+          position={() => videoRef.current?.currentTime ?? 0}
+          jump={(n) => {
+            if (videoRef.current) videoRef.current.currentTime = n;
+          }}
+        />
         <label class="pg-video-speed">
           速度
           <select

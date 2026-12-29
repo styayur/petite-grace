@@ -7,7 +7,7 @@ import {
   fetchAuthorizedResourceBytes,
   ResourceAccessError,
 } from "../../src/platform/xiaoya/resource";
-import type { ResourceRecord } from "../../src/platform/xiaoya/types";
+import type { ResourceRecord } from "../../src/course/types";
 
 const resource: ResourceRecord = {
   id: "resource-1",

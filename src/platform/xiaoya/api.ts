@@ -124,6 +124,9 @@ export class XiaoyaApiClient implements CourseAdapter {
     this.allowedResourceHosts = options.allowedResourceHosts ?? DEFAULT_HOST_SUFFIXES;
   }
 
+  getResourceId() {
+    return new URLSearchParams((this.location as Partial<Location>).search ?? "").get("resourceId");
+  }
   getCourseId(): string | null {
     return getCourseIdFromLocation(this.location);
   }

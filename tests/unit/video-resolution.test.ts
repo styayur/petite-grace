@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { XiaoyaApiClient } from "../../src/platform/xiaoya/api";
 import { resolveAliyunVodPlayback } from "../../src/platform/xiaoya/video";
-import type { ResourceRecord } from "../../src/platform/xiaoya/types";
+import type { ResourceRecord } from "../../src/course/types";
 
 const videoResource: ResourceRecord = {
   id: "video-node",

@@ -1,4 +1,5 @@
-import { test, chromium, expect } from "@playwright/test";
+import { createHash } from "node:crypto";
+import { test, chromium, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
@@ -21,12 +22,14 @@ test("loads the shipped MV3 ZIP and coordinates with injected userscript", async
   expect(manifest.version_name).toBe(pkg.version);
   expect(manifest.permissions).toBeUndefined();
   expect(manifest.host_permissions).toBeUndefined();
-  const context = await chromium.launchPersistentContext("", {
-    headless: true,
-    channel: "chromium",
-    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
-    viewport: { width: 1280, height: 800 },
-  });
+  const launch = () =>
+    chromium.launchPersistentContext(info.outputPath("profile"), {
+      headless: true,
+      channel: "chromium",
+      args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+      viewport: { width: 1280, height: 800 },
+    });
+  let context = await launch();
   try {
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
     expect(worker.url()).toMatch(/^chrome-extension:.*worker.js$/);
@@ -42,34 +45,42 @@ test("loads the shipped MV3 ZIP and coordinates with injected userscript", async
     const page = await context.newPage();
     const url = "https://course.ai-augmented.com/app/jx-web/mycourse/123456789012";
     const calls: string[] = [];
-    await page.route("**/*", (route) => {
-      const href = route.request().url();
-      if (href === url)
-        return route.fulfill({ contentType: "text/html;charset=utf-8", body: "<h1>工程材料</h1>" });
-      calls.push(new URL(href).pathname);
-      if (href.endsWith("lecture.pdf"))
+    let interrupt = false;
+    const attach = (target: Page) =>
+      target.route("**/*", (route) => {
+        const href = route.request().url();
+        if (href === url)
+          return route.fulfill({
+            contentType: "text/html;charset=utf-8",
+            body: "<h1>工程材料</h1>",
+          });
+        calls.push(new URL(href).pathname);
+        if (interrupt && href.endsWith("lecture.pdf"))
+          return route.fulfill({ status: 401, body: "" });
+        if (href.endsWith("lecture.pdf"))
+          return route.fulfill({
+            contentType: "application/pdf",
+            body: Buffer.from(createMinimalPdf(3)),
+          });
         return route.fulfill({
-          contentType: "application/pdf",
-          body: Buffer.from(createMinimalPdf(3)),
+          json: {
+            success: true,
+            data: href.includes("visit")
+              ? { name: "工程材料" }
+              : [
+                  { id: "ch", name: "第一章 绪论", type: "folder" },
+                  {
+                    id: "pdf",
+                    parent_id: "ch",
+                    name: "讲义.pdf",
+                    url: "https://course.ai-augmented.com/lecture.pdf",
+                    can_download: true,
+                  },
+                ],
+          },
         });
-      return route.fulfill({
-        json: {
-          success: true,
-          data: href.includes("visit")
-            ? { name: "工程材料" }
-            : [
-                { id: "ch", name: "第一章 绪论", type: "folder" },
-                {
-                  id: "pdf",
-                  parent_id: "ch",
-                  name: "讲义.pdf",
-                  url: "https://course.ai-augmented.com/lecture.pdf",
-                  can_download: true,
-                },
-              ],
-        },
       });
-    });
+    await attach(page);
     await page.goto(url);
     const root = page.locator("#petite-grace-root");
     await expect(root).toHaveAttribute("data-runtime", "extension");
@@ -116,6 +127,59 @@ test("loads the shipped MV3 ZIP and coordinates with injected userscript", async
     await page.reload();
     await expect(root).toHaveAttribute("data-runtime", "extension");
     await expect(root).not.toHaveAttribute("data-view", /.+/);
+
+    const archive = async (target: Page) => {
+      const session = await target.context().newCDPSession(target);
+      await session.send("DOM.enable");
+      await session.send("Accessibility.enable");
+      const find = async (name: string) => {
+        const doc = await session.send("Accessibility.getFullAXTree");
+        return doc.nodes.find(
+          (n) =>
+            !n.ignored &&
+            n.name?.value === name &&
+            !n.properties?.some((p) => p.name === "disabled" && p.value.value === true),
+        )?.backendDOMNodeId;
+      };
+      await target.keyboard.press("Alt+g");
+      await target.keyboard.insertText("下载与归档");
+      await target.keyboard.press("Enter");
+      return async (name: string) => {
+        await expect.poll(() => find(name), { timeout: 12000, message: name }).toBeTruthy();
+        await session.send("DOM.focus", { backendNodeId: await find(name) });
+        await target.keyboard.press("Enter");
+      };
+    };
+    interrupt = true;
+    const trigger = await archive(page);
+    await trigger("建立本地索引");
+    await trigger("开始下载");
+    await expect
+      .poll(async () =>
+        JSON.stringify(await cdp.send("DOM.getDocument", { depth: -1, pierce: true })),
+      )
+      .toContain("等待重新登录");
+    await context.close();
+    context = await launch();
+    const resumed = await context.newPage();
+    interrupt = false;
+    await attach(resumed);
+    await resumed.goto(url);
+    await expect(resumed.locator("#petite-grace-root")).toHaveAttribute(
+      "data-runtime",
+      "extension",
+    );
+    const resume = await archive(resumed);
+    const [download] = await Promise.all([
+      resumed.waitForEvent("download"),
+      resume("恢复未完成项"),
+    ]);
+    const zip = unzipSync(readFileSync(await download.path()));
+    const name = Object.keys(zip).find((p) => p.endsWith("讲义.pdf"))!;
+    expect(Buffer.from(zip[name]!)).toEqual(Buffer.from(createMinimalPdf(3)));
+    const digest = createHash("sha256").update(zip[name]!).digest("hex");
+    expect(Buffer.from(zip["_Grace/checksums.sha256"]!).toString()).toContain(digest + "  " + name);
+    expect(calls.filter((p) => p.endsWith("lecture.pdf"))).toHaveLength(3);
   } finally {
     await context.close();
   }

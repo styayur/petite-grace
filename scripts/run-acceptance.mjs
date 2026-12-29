@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { verified } from "./live-evidence.ts";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -25,14 +26,7 @@ for (const step of steps) {
 
 const file = "docs/acceptance/v" + pkg.version + ".json";
 const record = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
-const realPlatform =
-  record?.version === pkg.version &&
-  record?.realPlatform === "verified" &&
-  record.evidence?.live &&
-  record.evidence.live.every?.((check) => check.status === "PASS") &&
-  record.evidence.live.length > 0
-    ? "verified"
-    : "not_verified";
+const realPlatform = verified(record, pkg.version) ? "verified" : "not_verified";
 const automatedPassed = Object.values(results).every((value) => value === "passed");
 const releaseGate =
   !pkg.version.includes("-") && automatedPassed && realPlatform === "verified"
@@ -45,6 +39,7 @@ if (realPlatform !== "verified") blockers.push("real-platform-acceptance");
 
 const acceptance = {
   version: pkg.version,
+  sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   format: results.format,
   typecheck: results.typecheck,
   unit: results.unitIntegration,

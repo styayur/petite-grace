@@ -25,3 +25,16 @@ it("allows versioned safe settings only, previews conflicts and imports once", a
     transfer(text.replace('"dark"', '"https://example.com/?token=private"'), true),
   ).rejects.toThrow();
 });
+
+it("round-trips timestamp notes and rejects malformed positions before writing", async () => {
+  await clearAllLocalData();
+  const key = "marks:course-1:resource-2";
+  const marks = [{ position: 39.25, note: "回顾" }];
+  await settings.put(key, marks);
+  const text = await backup();
+  await clearAllLocalData();
+  await expect(transfer(text.replace("39.25", "-1"), true)).rejects.toThrow();
+  expect(await settings.get(key, [])).toEqual([]);
+  expect(await transfer(text, true)).toEqual({ added: 1, conflicts: 0 });
+  expect(await settings.get(key, [])).toEqual(marks);
+});

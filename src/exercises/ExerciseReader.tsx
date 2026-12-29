@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import type { CourseAdapter, ResourceRecord } from "../platform/xiaoya/types";
+import type { CourseAdapter, ResourceRecord } from "../course/types";
 import type { ExerciseQuestion, ExerciseSet, ExerciseState } from "./types";
 import { parseExercisesFromDocument, parseExercisesFromHtml } from "./parser";
 import { exerciseRepository } from "../storage/repositories";

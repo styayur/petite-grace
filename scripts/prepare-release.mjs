@@ -54,6 +54,17 @@ if (!acceptanceSource) {
   throw new Error(`Acceptance record missing for ${version}; run npm run acceptance first`);
 }
 const acceptance = JSON.parse(fs.readFileSync(acceptanceSource, "utf8"));
+const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+if (acceptance.sourceCommit !== head) throw new Error("Run acceptance on this commit first");
+if (
+  !fs
+    .readFileSync("CHANGELOG.md", "utf8")
+    .split("\n")
+    .some(
+      (line) => line.startsWith("## " + version + " ") || line.startsWith("## [" + version + "]"),
+    )
+)
+  throw new Error("Changelog mismatch");
 if (acceptance.version !== version) {
   throw new Error(
     `Acceptance version mismatch: expected ${version}, received ${acceptance.version}`,

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { CourseAdapter, ResourceRecord } from "../../platform/xiaoya/types";
+import type { CourseAdapter, ResourceRecord } from "../../course/types";
 import { readingRepository } from "../../storage/repositories";
 import type { PdfLayout, ReadingState, ZoomMode } from "../types";
 import {

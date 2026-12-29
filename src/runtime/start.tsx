@@ -103,7 +103,7 @@ export function start(kind: "userscript" | "extension" = "userscript") {
     if (e.target === dialog) close();
   });
   function keydown(event: KeyboardEvent) {
-    if (event.defaultPrevented) return;
+    if (!event.isTrusted || event.defaultPrevented) return;
     if (owner() !== host) {
       if (owner() || !claim()) return;
     }

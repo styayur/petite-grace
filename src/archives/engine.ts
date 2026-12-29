@@ -1,3 +1,4 @@
+import CryptoJS from "crypto-js";
 import { Zip, ZipPassThrough, strToU8 } from "fflate";
 import type { Entry, Snapshot, Change } from "./plan";
 import { groups, LIMIT } from "./plan";
@@ -31,6 +32,7 @@ export interface Event {
   phase: Phase;
   entry?: Entry;
   loaded: number;
+  transferred: number;
   speed: number;
   average: number;
   seconds: number;
@@ -44,6 +46,7 @@ export type Job = {
   zip: boolean;
   manifest: boolean;
   open: (e: Entry, signal: AbortSignal) => Promise<Response>;
+  createWriter?: (name: string) => Promise<WritableStream<Uint8Array>>;
   save: (name: string, blob: Blob) => Promise<boolean>;
   persist: (results: Result[]) => Promise<void>;
   notify: (state: Event) => void;
@@ -79,6 +82,7 @@ async function receive(
   entry: Entry,
   signal: AbortSignal,
   progress: (count: number) => void,
+  createWriter?: () => Promise<WritableStream<Uint8Array>>,
 ) {
   if (
     response.status !== 200 ||
@@ -97,15 +101,22 @@ async function receive(
   const reader = response.body.getReader();
   let length = 0;
   const chunks: Uint8Array[] = [];
+  let writer: WritableStreamDefaultWriter<Uint8Array> | undefined;
+  const hash = createWriter ? CryptoJS.algo.SHA256.create() : null;
   try {
-    if (Number(expected) > LIMIT) throw new Fault(413);
+    if (createWriter) writer = (await createWriter()).getWriter();
+    else if (Number(expected) > LIMIT) throw new Fault(413);
     for (;;) {
       signal.throwIfAborted();
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > LIMIT || (entry.size != null && length > entry.size)) throw new Fault(413);
-      chunks.push(value);
+      if ((!writer && length > LIMIT) || (entry.size != null && length > entry.size))
+        throw new Fault(413);
+      if (writer && hash) {
+        await writer.write(value);
+        hash.update(CryptoJS.lib.WordArray.create(value));
+      } else chunks.push(value);
       progress(value.byteLength);
     }
     if (
@@ -113,6 +124,15 @@ async function receive(
       (entry.size != null && entry.size !== length)
     )
       throw new Fault(502);
+    signal.throwIfAborted();
+    if (writer && hash) {
+      const sha256 = hash.finalize().toString(CryptoJS.enc.Hex);
+      await writer.close();
+      return { sha256, length };
+    }
+  } catch (error) {
+    await writer?.abort().catch(() => {});
+    throw error;
   } finally {
     await reader.cancel().catch(() => {});
   }
@@ -206,6 +226,7 @@ export class ArchiveRun {
   async run(job: Job) {
     const signal = this.canceler.signal;
     let loaded = 0,
+      transferred = 0,
       speed = 0,
       average = 0,
       lastBytes = 0,
@@ -215,15 +236,16 @@ export class ArchiveRun {
     const emit = (phase: Phase, entry?: Entry, reason?: string) => {
       const now = performance.now();
       if (now - last >= 300) {
-        speed = ((loaded - lastBytes) * 1000) / (now - last);
+        speed = ((transferred - lastBytes) * 1000) / (now - last);
         average = average ? average * 0.8 + speed * 0.2 : speed;
-        lastBytes = loaded;
+        lastBytes = transferred;
         last = now;
       }
       job.notify({
         phase,
         entry,
         loaded,
+        transferred,
         speed,
         average,
         seconds: (now - start) / 1000,
@@ -239,6 +261,10 @@ export class ArchiveRun {
       signal.throwIfAborted();
     };
     const parts = groups(job.entries, job.zip);
+    if (!parts.length) {
+      emit("已取消", undefined, "没有可下载资源");
+      return;
+    }
     let part = 0;
     const stamp = crypto.randomUUID();
     try {
@@ -250,22 +276,45 @@ export class ArchiveRun {
         const volume: Result[] = [];
         for (const entry of entries) {
           let bytes: Uint8Array<ArrayBuffer> | undefined;
+          let written: { sha256: string; length: number } | undefined;
+          const outputName = stamp + "-" + part + "-" + entry.path.split("/").at(-1);
           let phase: Phase = "下载失败";
           for (let attempt = 0; attempt < 3;) {
             await gate();
+            const before = loaded;
             const active = (this.active = new AbortController());
             try {
               emit("获取资源信息", entry);
               const response = await job.open(entry, active.signal);
               emit("下载中", entry);
-              bytes = await receive(response, entry, active.signal, (count) => {
-                loaded += count;
-                if (performance.now() - last >= 300) emit("下载中", entry);
-              });
+              const received = await receive(
+                response,
+                entry,
+                active.signal,
+                (count) => {
+                  loaded += count;
+                  transferred += count;
+                  if (performance.now() - last >= 300) emit("下载中", entry);
+                },
+                !job.zip && job.createWriter ? () => job.createWriter!(outputName) : undefined,
+              );
+              if (received instanceof Uint8Array) bytes = received;
+              else written = received;
               break;
             } catch (reason) {
+              loaded = before;
               signal.throwIfAborted();
               if (active.signal.aborted) continue;
+              if (
+                reason instanceof DOMException &&
+                [
+                  "AbortError",
+                  "QuotaExceededError",
+                  "NotAllowedError",
+                  "InvalidModificationError",
+                ].includes(reason.name)
+              )
+                throw reason;
               const {
                 status,
                 delay = 0,
@@ -295,7 +344,7 @@ export class ArchiveRun {
               this.active = undefined;
             }
           }
-          await gate();
+          if (!written) await gate();
           const result: Result = {
             id: entry.id,
             path: entry.path,
@@ -304,6 +353,15 @@ export class ArchiveRun {
             revision: entry.revision,
             modified: entry.modified,
           };
+          if (written) {
+            result.bytes = written.length;
+            result.sha256 = written.sha256;
+            result.phase = "已完成";
+            results.push(result);
+            await job.persist(results);
+            if (parts.length > part) await wait(150, signal);
+            continue;
+          }
           if (bytes) {
             emit("校验中", entry);
             result.sha256 = Array.from(
@@ -325,10 +383,7 @@ export class ArchiveRun {
           if (!job.zip && bytes) {
             await gate();
             emit("保存中", entry);
-            result.phase = (await job.save(
-              stamp + "-" + part + "-" + entry.path.split("/").at(-1),
-              new Blob([bytes]),
-            ))
+            result.phase = (await job.save(outputName, new Blob([bytes])))
               ? "已完成"
               : "已交给浏览器";
             results.push(result);

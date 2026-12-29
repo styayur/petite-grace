@@ -1,4 +1,4 @@
-import { dbPromise, type PetiteGraceDB } from "./db";
+import { database, type PetiteGraceDB } from "./db";
 import { parseAnnotationsImport } from "../annotations/service";
 import pkg from "../../package.json";
 const tables = [
@@ -19,7 +19,7 @@ const keys = {
   exerciseStates: "exerciseId",
 };
 const allowed =
-  /^(?:theme|panelWidths|readerPreferences|archive|(?:index|jobs|stars|chapterOrderMode|chapterOrderOverrides):[\w.-]+|videoPosition:[\w.-]+:[\w.~:-]+)$/;
+  /^(?:theme|panelWidths|readerPreferences|archive|(?:index|jobs|stars|chapterOrderMode|chapterOrderOverrides):[\w.-]+|(?:marks|videoPosition):[\w.-]+:[\w.~:-]+)$/;
 const forbidden =
   /prd-access-token|bearer\s+\S|https?:\/\/[^\s"]*\?|(?:token|signature|credential|accesskey|authorization)=|"(?:apiKey|token|url|authorization|cookie|__proto__|prototype|constructor)"\s*:/i;
 function assert(ok: unknown): asserts ok {
@@ -40,6 +40,16 @@ function ids(value: unknown) {
 function setting(key: string, v: unknown) {
   assert(allowed.test(key));
   if (key === "theme") return assert(v === "dark" || v === "light");
+  if (key.startsWith("marks:")) {
+    assert(Array.isArray(v));
+    for (const mark of v) {
+      row(mark);
+      numbers(mark, "position");
+      strings(mark, "note");
+      assert(Number(mark.position) >= 0 && String(mark.note).length <= 500);
+    }
+    return;
+  }
   if (key.startsWith("videoPosition:")) return assert(Number.isFinite(v));
   if (key.startsWith("chapterOrderMode:"))
     return assert(["local", "platform", "chapter-number"].includes(String(v)));
@@ -137,7 +147,7 @@ export function checkBackup(text: string) {
   return data as Data;
 }
 export async function backup() {
-  const db = await dbPromise;
+  const db = await database();
   const tx = db.transaction([...tables], "readonly");
   const data = Object.fromEntries(
     await Promise.all(tables.map(async (t) => [t, await tx.objectStore(t).getAll()])),
@@ -149,7 +159,7 @@ export async function backup() {
 }
 export async function transfer(text: string, apply = false) {
   const data = checkBackup(text);
-  const db = await dbPromise;
+  const db = await database();
   const tx = db.transaction([...tables], apply ? "readwrite" : "readonly");
   let conflicts = 0,
     added = 0;

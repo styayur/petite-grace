@@ -1,4 +1,4 @@
-import type { CourseSnapshot, ResourceRecord } from "../platform/xiaoya/types";
+import type { CourseSnapshot, ResourceRecord } from "../course/types";
 export type Change = "新增" | "更新" | "移动" | "改名" | "未变" | "待复核";
 export interface Entry {
   id: string;

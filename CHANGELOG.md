@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0-alpha.1 · Archivum (unreleased)
+
+- Structured ZIP volumes, opt-in snapshots, transfer history and retries.
+
 ## 0.6.0-alpha.1 · Silhouette (unreleased)
 
 - Silent launch, keyboard palette and local focus recovery. Alt+G opens commands and Alt+Shift+G opens the workspace.

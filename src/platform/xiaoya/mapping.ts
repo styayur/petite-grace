@@ -53,6 +53,11 @@ export function downloadPermission(record: RawRecord): boolean | undefined {
     return false;
   return flags.length ? true : undefined;
 }
+function parseSize(value: unknown) {
+  if (typeof value !== "number" && typeof value !== "string") return;
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= 0 ? n : undefined;
+}
 function parseOrder(record: RawRecord): number | null {
   for (const field of ORDER_FIELDS) {
     const value = record[field];
@@ -215,10 +220,15 @@ export function mapCourseSnapshot(input: {
   const rawById = new Map<string, RawRecord>();
   const sourceIndexById = new Map<string, number>();
   const parentById = new Map<string, string | null>();
+  const occurrences = new Map<string, number>();
   const childCount = new Map<string, number>();
 
   rawEntries.forEach(({ key, record }, sourceIndex) => {
-    const id = recordId(record, key);
+    const base = recordId(record, key);
+    let id = base;
+    let n = occurrences.get(base) ?? 1;
+    while (rawById.has(id)) id = base + "~" + ++n;
+    occurrences.set(base, n);
     if (!rawById.has(id)) {
       rawById.set(id, record);
       sourceIndexById.set(id, sourceIndex);
@@ -282,6 +292,10 @@ export function mapCourseSnapshot(input: {
           asString(record.fileId),
         videoId: asString(record.video_id) ?? asString(record.videoId),
         url: asString(record.url) ?? asString(record.file_url) ?? null,
+        stableId: recordId(record, id),
+        size: parseSize(record.file_size ?? record.size),
+        modified: asString(record.updated_at ?? record.updatedAt) ?? undefined,
+        revision: asString(record.version ?? record.etag) ?? undefined,
         downloadAllowed: downloadPermission(record),
         sourceMetadata: {
           type: asString(record.type),
@@ -321,7 +335,7 @@ export function mapCourseSnapshot(input: {
     .filter((resource) => !resource.chapterId || !chapterByRawId.has(resource.chapterId))
     .map((resource) => resource.id);
 
-  const visitOrder = new Map(roots.map((chapter) => [chapter.id, chapter.displayOrder]));
+  const resourcesById = new Map(resources.map((r) => [r.id, r]));
   for (const chapter of chapters) {
     const parent = chapter.parentId ? chapterByRawId.get(chapter.parentId) : undefined;
     chapter.depth = parent ? parent.depth + 1 : 0;
@@ -331,12 +345,11 @@ export function mapCourseSnapshot(input: {
       return (aNode?.displayOrder ?? 0) - (bNode?.displayOrder ?? 0);
     });
     chapter.resourceIds.sort((a, b) => {
-      const aRes = resources.find((resource) => resource.id === a);
-      const bRes = resources.find((resource) => resource.id === b);
+      const aRes = resourcesById.get(a);
+      const bRes = resourcesById.get(b);
       return (aRes?.displayOrder ?? 0) - (bRes?.displayOrder ?? 0);
     });
   }
-  void visitOrder;
 
   return {
     courseId: input.courseId,

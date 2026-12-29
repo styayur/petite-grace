@@ -87,6 +87,17 @@ export interface ChapterNumber {
 export function parseChapterNumber(title: string): ChapterNumber | null {
   const normalized = normalizeWidth(title.trim());
   if (!normalized) return null;
+  const roman = /^(?:(?:chapter|unit|section)\s+|第\s*)?([IVXLCDM]+)(?=\s|[.、章]|$)/i
+    .exec(normalized.normalize("NFKC"))?.[1]
+    ?.toUpperCase();
+  if (roman && /^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(roman)) {
+    const values: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+    const digits = [...roman].map((x) => values[x]!);
+    return {
+      raw: roman,
+      segments: [digits.reduce((s, v, i) => s + (v < (digits[i + 1] ?? 0) ? -v : v), 0)],
+    };
+  }
 
   const patterns: RegExp[] = [
     /第\s*([0-9]+(?:\.[0-9]+)*|[零〇一壹二两贰三叁四肆五伍六陆七柒八捌九玖十拾百佰千仟万萬]+)\s*(?:章|节|節|讲|講|课|課|单元|單元|部分|篇|课次|課次)?/,

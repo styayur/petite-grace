@@ -1,0 +1,67 @@
+// @vitest-environment node
+import { it, expect, vi } from "vitest";
+import { unzipSync, strFromU8 } from "fflate";
+import { plan, compare } from "../../src/archives/plan";
+import { ArchiveRun, type Job, type Event } from "../../src/archives/engine";
+import { courseFixture } from "../fixtures/course";
+function setup() {
+  const snapshot = plan(courseFixture),
+    states: Event[] = [],
+    files: Blob[] = [];
+  const job: Job = {
+    snapshot,
+    changes: compare(snapshot).changes,
+    entries: snapshot.entries.slice(0, 1),
+    manifest: true,
+    zip: true,
+    open: async () => new Response("abc"),
+    save: async (_, file) => {
+      files.push(file);
+      return true;
+    },
+    persist: async () => {},
+    notify: (event) => states.push(event),
+  };
+  return { job, states, files, run: new ArchiveRun() };
+}
+it("checks payload and standard digest after a rate limit and truncation", async () => {
+  const { job, states, files, run } = setup();
+  const responses = [
+    new Response(null, { status: 429 }),
+    new Response("a", { headers: { "content-length": "3" } }),
+    new Response("abc"),
+  ];
+  job.open = async () => responses.shift()!;
+  await run.run(job);
+  expect(states.at(-1)?.phase).toBe("已完成");
+  expect(states.filter((s) => s.phase === "等待重试")).toHaveLength(2);
+  const entries = unzipSync(new Uint8Array(await files[0]!.arrayBuffer()));
+  expect(strFromU8(entries[job.entries[0]!.path]!)).toBe("abc");
+  expect(strFromU8(entries["_Grace/checksums.sha256"]!)).toContain(
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  );
+});
+it.each([
+  [403, "无权访问"],
+  [404, "资源不可用"],
+  [401, "等待重新登录"],
+] as const)("classifies HTTP %i", async (status, phase) => {
+  const { job, states, run } = setup();
+  job.open = vi.fn(async () => new Response(null, { status }));
+  await run.run(job);
+  expect(states.at(-1)?.results[0]?.phase).toBe(phase);
+  expect(job.open).toHaveBeenCalledOnce();
+});
+it("handles cancellation and quota errors without success", async () => {
+  const { run, job, states } = setup();
+  run.pause();
+  const work = run.run(job);
+  run.cancel();
+  await work;
+  expect(states.at(-1)?.phase).toBe("已取消");
+  job.save = async () => {
+    throw new Error("quota");
+  };
+  await new ArchiveRun().run(job);
+  expect(states.at(-1)?.phase).toBe("下载失败");
+});

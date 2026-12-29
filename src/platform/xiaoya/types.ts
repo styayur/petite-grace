@@ -49,6 +49,10 @@ export interface ResourceRecord {
   quoteId: string | null;
   videoId?: string | null;
   url: string | null;
+  stableId?: string;
+  size?: number;
+  modified?: string;
+  revision?: string;
   downloadAllowed?: boolean;
   sourceMetadata: Record<string, unknown>;
 }
@@ -90,6 +94,7 @@ export interface CourseAdapter {
     resource: ResourceRecord,
     intent?: ResourceAccessIntent,
   ): Promise<AuthorizedResource>;
+  openDownload?(resource: ResourceRecord, signal: AbortSignal): Promise<Response>;
   fetchResourceBytes(
     resource: ResourceRecord,
     options?: {

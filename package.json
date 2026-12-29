@@ -1,6 +1,6 @@
 {
   "name": "petite-grace",
-  "version": "0.6.0-alpha.1",
+  "version": "0.7.0-alpha.1",
   "private": true,
   "type": "module",
   "description": "A lightweight, privacy-first course companion for Xiaoya learning platform.",

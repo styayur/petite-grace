@@ -10,8 +10,8 @@ test("built IIFE remains silent, respects editing, restores focus and closes on 
     const href = route.request().url();
     if (href === url)
       return route.fulfill({
-        contentType: "text/html",
-        body: '<button>课程</button><input><div contenteditable="true">编辑</div>',
+        contentType: "text/html;charset=utf-8",
+        body: '<style>body{background:#fafafa;padding:48px;font:15px system-ui}input,button{padding:10px;border:1px solid #ddd;background:white;margin:8px 0}</style><h2>工程材料</h2><button>课程</button><input><div contenteditable="true">编辑</div>',
       });
     requests.push(new URL(href).pathname);
     return route.fulfill({

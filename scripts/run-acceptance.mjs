@@ -4,6 +4,7 @@ import path from "node:path";
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const steps = [
+  { key: "format", command: "npm", args: ["run", "format:check"] },
   { key: "typecheck", command: "npm", args: ["run", "typecheck"] },
   { key: "unitIntegration", command: "npm", args: ["run", "test"] },
   { key: "e2e", command: "npm", args: ["run", "test:e2e"] },
@@ -22,15 +23,29 @@ for (const step of steps) {
   results[step.key] = result.status === 0 ? "passed" : "failed";
 }
 
-const realPlatform = process.env.PG_REAL_PLATFORM ?? "not_verified";
+const file = "docs/acceptance/v" + pkg.version + ".json";
+const record = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+const realPlatform =
+  record?.version === pkg.version &&
+  record?.realPlatform === "verified" &&
+  record.evidence?.live &&
+  record.evidence.live.every?.((check) => check.status === "PASS") &&
+  record.evidence.live.length > 0
+    ? "verified"
+    : "not_verified";
 const automatedPassed = Object.values(results).every((value) => value === "passed");
-const releaseGate = automatedPassed && realPlatform === "verified" ? "ready" : "blocked";
+const releaseGate =
+  !pkg.version.includes("-") && automatedPassed && realPlatform === "verified"
+    ? "ready"
+    : "blocked";
 const blockers = [];
+if (pkg.version.includes("-")) blockers.push("prerelease-version");
 if (!automatedPassed) blockers.push("automated-verification");
 if (realPlatform !== "verified") blockers.push("real-platform-acceptance");
 
 const acceptance = {
   version: pkg.version,
+  format: results.format,
   typecheck: results.typecheck,
   unit: results.unitIntegration,
   integration: results.unitIntegration,

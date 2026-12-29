@@ -1,60 +1,41 @@
 # Petite Grace
 
-在小雅教学平台（`*.ai-augmented.com`）阅读课件、观看视频、标注并复习。用户脚本仅处理你已获授权访问的课程资源。
+在小雅阅读课件、观看视频、整理获准下载的资料。笔记和复习卡片保存在本机。
 
-[下载 v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [English](README.md)
+[公开候选版 v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [English](README.md) · [更新日志](CHANGELOG.md)
 
-**候选版。** 真实小雅平台验收仍为 `NOT_VERIFIED`。
+**当前分支为 0.8.0-alpha.1 开发版。** 真实小雅验收仍为 NOT_VERIFIED。公开候选版使用右下角入口，下面的双端功能和截图对应本分支。
 
-![课程阅读工作区](docs/assets/screenshots/workspace.png)
+## 安装和唤起
 
-## 安装
+使用 Node.js 24，在仓库根目录依次执行 `npm ci` 和 `npm run build`。任选一种方式。
 
-1. 安装 Tampermonkey、ScriptCat 或兼容的 Chromium 用户脚本管理器。
-2. 从 GitHub Releases 安装 `petite-grace.user.js`。
-3. 登录小雅平台并打开课程页面。
-4. 点击右下角 Petite Grace 入口，进入全屏学习工作区。
+- 用户脚本。通过脚本管理器从本地文件安装 `dist/petite-grace.user.js`。开发版关闭自动更新。升级时保留原脚本设置，选用同一来源的新文件。旧版请先导出标注。
+- Chrome。解压 `dist/petite-grace-v0.8.0-alpha.1-chrome.zip`。在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指定包含 manifest.json 的目录。升级时替换同目录中的文件，点击重新加载，然后刷新课程页。Edge 的对应入口为 `edge://extensions`，尚未验证。
+- 卸载前按需备份，在资料库清除本地数据，再从管理器移除脚本或扩展并刷新。单独卸载不会清除站点数据。
 
-## 核心能力
+登录小雅后按 **Alt + G** 搜索命令，按 **Alt + Shift + G** 直接打开工作区。输入框和中文输入法组合输入期间暂停唤起。冲突时可用脚本菜单或扩展图标，再进入「快捷键与帮助」换键。双端同时安装时扩展优先。先关闭当前工作区，再使用另一端的入口切换。
 
-- 章节树与资源树分离的课程导航，支持平台顺序、中文/阿拉伯数字自然排序和本地自定义顺序
-- 长资源标题多行显示与展开，左右面板可调整宽度并记忆
-- 加密资源地址解析、签名 CDN 校验和受权 CORS 回退
-- PDF 单列/双列连续滚动阅读、文本层、搜索、缩放与进度恢复
-- MP4、原生 HLS 与 hls.js 视频播放，支持倍速、全屏、画中画和进度恢复
-- PPTX 基础离线预览，明确提示不支持的复杂版式
-- 划线、短注释、集中标注侧栏与导入导出
-- 自备 API Key，可选 Groq、OpenRouter、Gemini 和 OpenAI-compatible Provider
-- 本地优先的复习卡片与简单 SM-2 风格调度
-- Shadow DOM UI 隔离，不覆盖宿主页面全局样式
-- 默认不上传课程内容，不保存登录 Cookie，不把 Bearer Token 附加到外域下载地址
+![命令面板](docs/assets/screenshots/palette.png)
 
-## 开发
+方向键选择，Enter 打开，Esc 逐层退出。工作区中 F 切换专注模式，R 打开复习。PDF 支持单列或双列连续阅读、搜索、缩放、划线和进度恢复。视频支持浏览器可播放的 MP4 和 HLS。PPTX 仅作基础预览，复杂图表、公式、字体和动画可能无法还原。
 
-```bash
-npm install
-npm run dev
-npm run test
-npm run test:e2e
-npm run build
-```
+![扩展工作区与合成课程](docs/assets/screenshots/extension.png)
 
-构建产物：`dist/petite-grace.user.js`。
+## 课程归档与增量下载
 
-## 隐私与安全
+1. 在「课程归档」检查路径。默认保留平台顺序，优先使用显式顺序字段，缺失时按响应顺序回退。可切换中文、阿拉伯数字和罗马数字自然排序或本地自定义顺序。
+2. 用章节、文件名、格式、大小、日期和变化状态缩小范围。下载只处理当前筛选中勾选的文件。多选章节时先清空，逐章加入，再清除章节筛选核对范围。
+3. 点击「开始下载」。默认 ZIP 分卷，可改为原文件。只接受平台明确允许下载的文件。无法核实、仅预览、超出 64 MiB 的单个文件请回到平台处理。大小未知时每个文件单独成卷。浏览器可能要求允许连续下载。可用时请主动选择保存目录。
+4. 每卷可附 `_Grace` 清单。解压后运行 `sha256sum -c _Grace/checksums.sha256`。浏览器接收下载请求后请核对实际保存结果。关闭页面或面板会中断当前卷，下次打开可恢复未完成项或仅重试失败项，文件从头下载。
+5. 首次按需建立本地索引。之后先刷新目录并查看新增、更新、移动、改名和待复核项，核实后再更新快照。未检出不代表资源已删除。资料库支持按路径搜索、收藏筛选和查看下载记录。
 
-- 登录凭证只在当前页面会话中临时使用，不写入日志、导出文件或 IndexedDB。
-- 外部 AI 请求必须由用户显式启用，并且只发送当前题目或明确选择的最小上下文。
-- 开发版的 API Key 仅保存在当前页面内存，默认不进入数据导出。
-- 第三方课件预览默认关闭。
-- 详见 [PRIVACY.md](PRIVACY.md) 与 [SECURITY.md](SECURITY.md)。
+[归档预览](docs/assets/screenshots/archive.png) · [传输结果](docs/assets/screenshots/completed.png) · [本地资料库](docs/assets/screenshots/library.png)
 
-## 已知限制
+## 数据与排障
 
-- 小雅 API 可能随平台升级变化；未验证的真实平台路径会明确标记为 `NOT_VERIFIED`。
-- PPTX 当前提供基础文本、形状与图片渲染；动画、SmartArt、复杂图表、公式与字体替换不保证还原。
-- Chromium 自动化测试已通过；完整兼容矩阵见 [docs/compatibility/browser-matrix.md](docs/compatibility/browser-matrix.md)。
+「资料库 → 备份、迁移与清除」可导出 JSON，导入时先查看新增与冲突数量。已存在的标识保留本机版本。请保存原始备份，核对无误后再清理。双端在同一浏览器配置和站点下共享 IndexedDB，站点脚本可能读取学习记录。不同账号请使用不同浏览器配置。旧版曾将外部密钥保存在站点数据库，本版仅在内存中使用，关闭工作区即清除内存密钥。外部 AI 默认关闭，需主动设置并同意发送。常规备份排除凭据、密钥、AI 缓存和临时地址。
 
-## 许可证
+无法加载时先确认平台登录和原生访问权限。链接过期请刷新目录，限流时稍后重试。跨域限制、DRM、失效资源和仅预览资源不能保证下载。遇到存储失败请先备份，检查磁盘与站点配额。
 
-[AGPL-3.0-only](LICENSE)。[授权范围](LICENSING.md)。第三方依赖和参考项目说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+[权限与运行机制](docs/architecture/0009-duplex.md) · [兼容性](docs/compatibility/browser-matrix.md) · [隐私](PRIVACY.md) · [安全](SECURITY.md) · [版本](docs/VERSIONING.md) · [AGPL-3.0-only](LICENSE) · [授权范围](LICENSING.md)

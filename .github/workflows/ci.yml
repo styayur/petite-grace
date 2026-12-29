@@ -32,3 +32,4 @@ jobs:
           path: |
             dist/petite-grace.user.js
             dist/petite-grace.user.js.map
+            dist/*-chrome.zip

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0-alpha.1 · Duplex (unreleased)
+
+- Add an unpacked Manifest V3 build with no extra API permissions, toolbar activation, shared learning records, explicit backup preview and atomic conflict-preserving import.
+- The script and extension share same-origin IndexedDB. Refresh tabs after changing runtime. Stable distribution requires recorded live evidence.
+
 ## 0.7.0-alpha.1 · Archivum (unreleased)
 
 - Structured ZIP volumes, opt-in snapshots, transfer history and retries.

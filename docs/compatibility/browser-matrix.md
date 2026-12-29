@@ -1,27 +1,23 @@
-# Browser Compatibility Matrix
+# Development compatibility
 
-| Browser                       | Version tested | Status                           | Notes                                                                          |
-| ----------------------------- | -------------- | -------------------------------- | ------------------------------------------------------------------------------ |
-| Chrome for Testing (Chromium) | 158            | Automated fixture E2E passed     | PDF.js, IndexedDB, Shadow DOM, keyboard and responsive tests                   |
-| Microsoft Edge (Chromium)     | Not yet tested | Expected compatible, not claimed | Same Chromium engine but user-script manager behavior still needs a live check |
-| Firefox                       | Not yet tested | Not claimed                      | IndexedDB and PDF.js likely work; userscript/API behavior needs verification   |
-| Safari                        | Not yet tested | Not claimed                      | No compatibility claim until real testing is completed                         |
+Evidence is limited to Playwright on synthetic pages. Injection uses the final userscript IIFE without a manager. MV3 loads the generated unpacked ZIP in Chrome for Testing. Shared harness results apply to components and are not independent per-runtime acceptance.
 
-## Tested surface
+| Capability                       | Userscript injection | Chrome MV3     | Edge MV3       |
+| -------------------------------- | -------------------- | -------------- | -------------- |
+| Silent launch                    | PASS                 | PASS           | NOT_VERIFIED   |
+| Palette                          | PASS                 | PASS           | NOT_VERIFIED   |
+| Shortcut                         | PASS                 | PASS           | NOT_VERIFIED   |
+| Course directory                 | PARTIAL              | PASS           | NOT_VERIFIED   |
+| PDF                              | PARTIAL              | PASS           | NOT_VERIFIED   |
+| MP4 / HLS                        | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| PPTX                             | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| Highlights and notes             | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| Downloads                        | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| ZIP                              | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| Incremental selection            | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| Transfer recovery                | PARTIAL              | NOT_VERIFIED   | NOT_VERIFIED   |
+| Background downloads             | NOT_APPLICABLE       | NOT_APPLICABLE | NOT_APPLICABLE |
+| Backup and restore               | PARTIAL              | PARTIAL        | NOT_VERIFIED   |
+| Coexistence with injected script | PASS                 | PASS           | NOT_VERIFIED   |
 
-- 1280×800 desktop viewport
-- 480×820 narrow viewport
-- Light theme
-- PDF continuous/virtualized rendering
-- MP4/native HLS/hls.js video initialization
-- Signed-resource security boundaries
-- Exercise state persistence
-- Annotation persistence and zoom stability
-- Review workflow
-- AI settings modal and consent gating
-
-## Not tested
-
-- Live Xiaoya authentication and course API
-- Browser-extension installation in Edge/Firefox/Safari
-- Real PPTX files with complex charts, SmartArt, animations or formula objects
+Chrome Stable, Tampermonkey, ScriptCat, Edge, live Xiaoya, actual course files and physical toolbar clicks remain NOT_VERIFIED. No support claim for Firefox or Safari. The video fixture exercises controls and initialization with synthetic input. Browser-managed save completion must be checked in Downloads.

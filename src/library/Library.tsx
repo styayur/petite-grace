@@ -3,7 +3,7 @@ import type { Snapshot } from "../archives/plan";
 import type { Result } from "../archives/engine";
 import { dbPromise } from "../storage/db";
 import { formatBytes } from "../ui/format";
-import type { ComponentChildren } from "preact";
+import { DataControls } from "../storage/DataControls";
 export async function library() {
   const db = await dbPromise;
   const settings = new Map((await db.getAll("settings")).map((row) => [row.key, row.value]));
@@ -39,12 +39,12 @@ export async function library() {
 }
 export function Library({
   close,
-  children,
+
   open,
   courseId,
 }: {
   close: () => void;
-  children?: ComponentChildren;
+
   open: (id: string) => void;
   courseId?: string;
 }) {
@@ -119,7 +119,7 @@ export function Library({
             </details>
           ))}
         </details>
-        {children}
+        <DataControls close={close} />
       </section>
     </div>
   );

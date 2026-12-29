@@ -53,3 +53,5 @@ Readest is used only as a UX and architecture reference. No Readest source code 
 ### Microsoft Fluent 2 and Immersive Reader
 
 Used as design references. No Microsoft proprietary assets or implementation code are included.
+
+Both builds bundle their runtime dependencies. The MV3 archive includes the full texts in NOTICES.txt. No remote script loader is required. CryptoJS 4.2.0 remains a deprecated dependency of the existing platform adapter.

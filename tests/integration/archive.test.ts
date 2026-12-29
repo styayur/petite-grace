@@ -65,3 +65,36 @@ it("handles cancellation and quota errors without success", async () => {
   await new ArchiveRun().run(job);
   expect(states.at(-1)?.phase).toBe("下载失败");
 });
+
+it("aborts an active transfer and resumes from the start without saving twice", async () => {
+  const { job, states, run, files } = setup();
+  let start!: () => void;
+  const started = new Promise<void>((resolve) => (start = resolve));
+  let calls = 0;
+  job.open = async (_, signal) => {
+    calls++;
+    if (calls === 2) return new Response("resumed");
+    return new Promise((_, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason));
+      start();
+    });
+  };
+  const work = run.run(job);
+  await started;
+  run.pause();
+  await vi.waitFor(() => expect(states.at(-1)?.phase).toBe("已暂停"));
+  run.continue();
+  await work;
+  expect(files).toHaveLength(1);
+  expect(states.at(-1)?.results[0]?.bytes).toBe(7);
+});
+it("stops on server backoff above the interactive retry window", async () => {
+  const { job, run, states, files } = setup();
+  job.open = vi.fn(
+    async () => new Response(null, { status: 429, headers: { "retry-after": "240" } }),
+  );
+  await run.run(job);
+  expect(files).toHaveLength(0);
+  expect(job.open).toHaveBeenCalledOnce();
+  expect(states.at(-1)?.reason).toContain("限流");
+});

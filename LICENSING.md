@@ -1,8 +1,8 @@
 # Application licensing · 应用授权
 
-The assembled userscript is the application. Preserve the six runtime library notices. Reviewed reference projects confer no right to copy their code.
+The userscript and the packaged MV3 extension are distributions of the application. Preserve the six runtime library notices. Reviewed reference projects confer no right to copy their code.
 
-用户脚本整体采用 AGPL-3.0-only。课程内容和个人笔记保留各自权利。发布时随包提供依赖声明和对应源码。
+用户脚本与 MV3 扩展整体采用 AGPL-3.0-only。课程内容和个人笔记保留各自权利。发布时随包提供依赖声明和对应源码。
 
 [Scope by path](licensing.json) uses repository-relative globs. Explicit file and third-party terms take precedence, followed by exclusions and retained MIT paths. Review unlisted inputs individually. No grant over user content is implied.
 

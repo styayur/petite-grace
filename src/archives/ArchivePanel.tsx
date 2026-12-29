@@ -128,7 +128,7 @@ export function ArchivePanel({
     setStars(next);
   };
   const begin = async (entries: Entry[]) => {
-    if (busy || !entries.length) return;
+    if (run.current || busy || !entries.length) return;
     const runner = (run.current = new ArchiveRun());
     setBusy(true);
     setPaused(false);

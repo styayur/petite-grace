@@ -74,6 +74,10 @@ export function Palette({
       {settings ? (
         <div class="pg-help">
           <h3>快捷键与帮助</h3>
+          <p>
+            Petite Grace {__APP_VERSION__} ·{" "}
+            {document.getElementById("petite-grace-root")?.dataset.runtime}
+          </p>
           <label>
             命令面板　Alt +{" "}
             <input

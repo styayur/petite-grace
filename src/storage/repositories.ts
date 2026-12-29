@@ -96,14 +96,7 @@ export const settingsRepository = {
 
 export async function clearAllLocalData(): Promise<void> {
   const db = await dbPromise;
-  await Promise.all([
-    db.clear("courses"),
-    db.clear("readingStates"),
-    db.clear("annotations"),
-    db.clear("reviewItems"),
-    db.clear("settings"),
-    db.clear("providerSecrets"),
-    db.clear("aiCache"),
-    db.clear("exerciseStates"),
-  ]);
+  const tx = db.transaction([...db.objectStoreNames], "readwrite");
+  for (const name of db.objectStoreNames) void tx.objectStore(name).clear();
+  await tx.done;
 }

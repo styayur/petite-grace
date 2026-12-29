@@ -45,12 +45,17 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run acceptance
       - run: npm run release:assets
+      - name: Check acceptance and version before publishing a stable tag
+        run: |
+          if [[ "$RELEASE_TAG" != *-* ]]; then
+            jq -e '.releaseGate == "ready"' "artifacts/acceptance-${RELEASE_TAG#v}.json"
+          fi
       - name: Stage checked files
         run: |
           mkdir bundle
           cd artifacts
           sha256sum -c SHA256SUMS.txt
-          cp petite-grace.user.js petite-grace.meta.js "petite-grace-${RELEASE_TAG}-source.zip" SHA256SUMS.txt "acceptance-${RELEASE_TAG#v}.json" ../bundle/
+          cp "petite-grace-${RELEASE_TAG}-chrome.zip" petite-grace.user.js petite-grace.meta.js "petite-grace-${RELEASE_TAG}-source.zip" SHA256SUMS.txt "acceptance-${RELEASE_TAG#v}.json" ../bundle/
           cp "../docs/releases/$RELEASE_TAG.md" ../bundle/notes.md
       - uses: styayur/pfgav/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
@@ -121,9 +126,12 @@ jobs:
           VERSION="${RELEASE_TAG#v}"
           flags=()
           if ! jq -e '.releaseGate == "ready"' "artifacts/acceptance-${VERSION}.json" >/dev/null; then
-            flags+=(--prerelease)
+            flags+=(--prerelease --latest=false)
+          else
+            flags+=(--latest)
           fi
           gh release create "${RELEASE_TAG}" --verify-tag \
+            "artifacts/petite-grace-v${VERSION}-chrome.zip" \
             "artifacts/petite-grace.user.js" \
             "artifacts/petite-grace.meta.js" \
             "artifacts/petite-grace-v${VERSION}-source.zip" \

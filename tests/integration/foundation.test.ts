@@ -41,3 +41,20 @@ it("omits transient resource addresses from storage", async () => {
   await coursesRepository.put(course);
   expect((await coursesRepository.get("123"))?.resources[0]?.url).toBeNull();
 });
+
+it("requires an affirmative download permission even with a direct file URL", async () => {
+  const client = new XiaoyaApiClient({
+    location: {
+      origin: "https://a.ai-augmented.com",
+      hostname: "a.ai-augmented.com",
+      pathname: "/",
+    },
+    cookieSource: () => "",
+  });
+  await expect(
+    client.resolveResourceUrl({ ...resource, downloadAllowed: undefined }),
+  ).rejects.toMatchObject({ code: "DOWNLOAD_NOT_PERMITTED" });
+  expect(await client.resolveResourceUrl({ ...resource, downloadAllowed: true })).toBe(
+    resource.url,
+  );
+});

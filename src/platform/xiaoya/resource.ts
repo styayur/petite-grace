@@ -190,14 +190,14 @@ export function authorizedResourceFromUrl(input: {
   allowedHostSuffixes?: string[];
   now?: Date;
 }): AuthorizedResource {
-  if (input.intent === "download" && input.previewOnly) {
-    throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "该资源仅允许预览，不提供下载权限");
-  }
   const validated = validateResourceDestination(
     input.rawUrl,
     input.allowedHostSuffixes ?? DEFAULT_RESOURCE_HOST_SUFFIXES,
     input.now,
   );
+  if (input.intent === "download" && input.previewOnly) {
+    throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "该资源仅允许预览，不提供下载权限");
+  }
   const source = input.source ?? (validated.signed ? "signed-cdn" : "direct");
   return {
     url: validated.url,

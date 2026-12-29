@@ -295,7 +295,10 @@ export class XiaoyaApiClient implements CourseAdapter {
     intent: ResourceAccessIntent = "preview",
   ): Promise<AuthorizedResource> {
     if (this.sessionChanged()) throw new XiaoyaApiError("SESSION_CHANGED", "登录已变化", 401);
-    if (intent === "download" && resource.downloadAllowed === false)
+    if (
+      intent === "download" &&
+      (resource.downloadAllowed === false || (!resource.quoteId && !resource.downloadAllowed))
+    )
       throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "仅允许预览", 403);
     if (resource.url && !(intent === "download" && resource.quoteId)) {
       return authorizedResourceFromUrl({
@@ -341,7 +344,10 @@ export class XiaoyaApiClient implements CourseAdapter {
     if (data?.is_encryption && data.is_encryption !== "0" && data.is_encryption !== 0) {
       rawUrl = decryptXiaoyaFileUrl(rawUrl);
     }
-    const previewOnly = downloadPermission(data) === false;
+    const permission = downloadPermission(data);
+    const previewOnly =
+      permission === false ||
+      (intent === "download" && permission !== true && resource.downloadAllowed !== true);
     const authorized = authorizedResourceFromUrl({
       rawUrl,
       intent,

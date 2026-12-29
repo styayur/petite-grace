@@ -84,7 +84,7 @@ export function plan(course: CourseSnapshot): Snapshot {
         kind: r.kind,
         available:
           r.downloadAllowed !== false &&
-          !!(r.url || r.quoteId) &&
+          !!((r.url && r.downloadAllowed) || r.quoteId) &&
           !/\.m3u8(?:$|\?)/i.test(r.url ?? ""),
       });
     });

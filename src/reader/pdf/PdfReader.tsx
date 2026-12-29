@@ -634,9 +634,6 @@ export function PdfReader({
             <SearchIcon />
           </button>
         </div>
-        <button class="pg-button" type="button" onClick={() => void onDownload(resource)}>
-          <DownloadIcon /> 下载
-        </button>
       </div>
       {selectionDraft ? (
         <div

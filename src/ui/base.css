@@ -2033,3 +2033,19 @@ dialog::backdrop {
 .pg-modal-backdrop {
   backdrop-filter: none;
 }
+
+.pg-pdf-scroll {
+  position: relative;
+  grid-row: 3;
+}
+.pg-shell:focus {
+  outline: none;
+}
+
+.pg-inspector {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pg-inspector > * {
+  flex-shrink: 0;
+}

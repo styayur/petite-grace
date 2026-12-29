@@ -728,9 +728,6 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
               onExport={exportAnnotations}
               onImportFile={importAnnotationsFile}
             />
-            <div style={{ marginTop: "auto", color: "var(--pg-text-tertiary)", fontSize: "11px" }}>
-              本地优先 · 不上传课程内容 · 不保存登录 Token
-            </div>
           </aside>
         ) : null}
       </div>

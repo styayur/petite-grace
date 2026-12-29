@@ -54,10 +54,13 @@ test("uses natural chapter ordering, local overrides, long titles and persistent
   expect(widthAfterDrag).toBeGreaterThan(300);
 
   await page.reload();
-  const widthAfterReload = await page
-    .locator(".pg-workspace")
-    .evaluate((element) =>
-      parseFloat((element as HTMLElement).style.getPropertyValue("--pg-left-width")),
-    );
-  expect(widthAfterReload).toBeGreaterThan(300);
+  await expect
+    .poll(() =>
+      page
+        .locator(".pg-workspace")
+        .evaluate((element) =>
+          parseFloat((element as HTMLElement).style.getPropertyValue("--pg-left-width")),
+        ),
+    )
+    .toBe(widthAfterDrag);
 });

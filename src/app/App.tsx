@@ -243,9 +243,11 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     if (!course || selectedResourceId || archive !== null || library || reviewOpen) return;
     const firstChapter = course.rootChapterIds[0] ?? null;
     setActiveChapterId(firstChapter);
-    const currentId = adapter.getResourceId?.();
+    const requested = adapter.getResourceId?.();
+    const current = course.resources.find((r) => r.id === requested);
+    if (!current && adapter.getResourceId && course.resources.length > 1) return;
     const firstResource =
-      course.resources.find((r) => r.id === currentId) ??
+      current ??
       course.resources.find((resource) => resource.chapterId === firstChapter) ??
       course.resources[0];
     if (firstResource) {
@@ -655,6 +657,7 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
               <button
                 class="pg-button pg-button-subtle"
                 type="button"
+                disabled={selectedResource.downloadAllowed === false}
                 onClick={() => void downloadResource(selectedResource)}
               >
                 <DownloadIcon /> 下载

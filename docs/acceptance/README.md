@@ -18,9 +18,11 @@ Use a browser profile the course owner can sign into directly. Never export the 
 
 For each scope put approved results in the version's acceptance record under evidence.live. Keep realPlatform at not_verified while a required item lacks evidence. Use verified only after all required checks pass. Check automated and final main CI separately. After release, verify the tag commit and Latest, download all assets to a clean directory, validate SHA256SUMS.txt and run installation and smoke checks against those downloaded files.
 
-## Duplex evidence format
+## Evidence format
 
-For 0.8.0 provide the 40-character tested commit in evidence.sourceCommit and an array in evidence.live. Each entry contains a runtime (userscript or extension), a check, status, sanitized observation, date and browser details. Record course, reading, annotations, permissions, navigation, palette, archive, resume, migration and upgrade for each runtime. Verify the release source matches the tested product code and retain the original records. The automated gate checks scope and status. Manual review is required to establish authenticity. Earlier versions use their own branch's checks.
+Use docs/acceptance/vX.Y.Z.json for the version under test. Set version to the exact package version. Set evidence.sourceCommit to the full tested Git commit and evidence.live to an array. Each entry includes runtime, check, status, browser with version, ISO calendar date and a brief sanitized observation. Never copy course names, URLs, identifiers or learning records into this file.
+
+For Foundation check course, reading, annotations, permissions and navigation on userscript. Silhouette adds palette. Archivum adds archive and resume. Duplex adds migration and upgrade and checks all paths on both userscript and extension. Only set realPlatform to verified once every required path has a PASS backed by an observation. Keep optional compatibility gaps in the browser matrix. Set evidence.productFingerprint to the SHA-256 returned by productFingerprint() in scripts/product.mjs on the clean tested commit. The acceptance script compares this digest with the tracked build inputs even after a squash merge. Human review of observations is still required.
 
 ## Controlled archive measurements
 

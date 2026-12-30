@@ -1,3 +1,4 @@
+import { productFingerprint } from "./product.mjs";
 import { verified } from "./live-evidence.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -26,7 +27,11 @@ for (const step of steps) {
 
 const file = "docs/acceptance/v" + pkg.version + ".json";
 const record = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
-const realPlatform = verified(record, pkg.version) ? "verified" : "not_verified";
+const fingerprint = productFingerprint();
+const realPlatform =
+  verified(record, pkg.version) && record.evidence.productFingerprint === fingerprint
+    ? "verified"
+    : "not_verified";
 const automatedPassed = Object.values(results).every((value) => value === "passed");
 const releaseGate =
   !pkg.version.includes("-") && automatedPassed && realPlatform === "verified"
@@ -40,6 +45,7 @@ if (realPlatform !== "verified") blockers.push("real-platform-acceptance");
 const acceptance = {
   version: pkg.version,
   sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  productFingerprint: fingerprint,
   format: results.format,
   typecheck: results.typecheck,
   unit: results.unitIntegration,

@@ -1,24 +1,25 @@
 # Changelog
 
-## 0.8.0-alpha.1 · Duplex (unreleased)
+## [0.8.0] · Duplex
 
-- Save PDF bookmarks and video notes locally. Stream original files into a user-selected directory with an incremental checksum. Distinguish retried traffic from completed bytes.
-- Add an unpacked Manifest V3 build with no extra API permissions, toolbar activation, shared learning records, explicit backup preview and atomic conflict-preserving import.
-- The script and extension share same-origin IndexedDB. Refresh tabs after changing runtime. Stable distribution requires recorded live evidence.
+- Ship the shared workspace in a Chrome MV3 package and userscript, with runtime coordination, local backup and restore, and timestamped video notes.
 
-## 0.7.0-alpha.1 · Archivum (unreleased)
+## [0.7.0] · Archivum
 
-- Structured ZIP volumes, opt-in snapshots, transfer history and retries.
+- Create checked ZIP volumes in native order. Stream original files to a selected directory and keep opt-in course snapshots and per-volume checkpoints.
 
-## 0.6.0-alpha.1 · Silhouette (unreleased)
+## [0.6.0] · Silhouette
 
-- Silent launch, keyboard palette and local focus recovery. Alt+G opens commands and Alt+Shift+G opens the workspace.
+- Keep the native course quiet until Alt+G opens commands or Alt+Shift+G opens the workspace. Restore focus when dismissed and clear the workspace on route changes.
 
-## 0.5.0-rc.4 · Foundation (unreleased)
+## [0.5.0] · Foundation
 
-- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit.
+- Read the tenant course tree in platform order. Hide the transport root, retain empty folders and distinguish downloadable files from preview-only resources. Wait for resource selection on multi-file course pages.
+- Attach video playback only after the saved position is available.
 
-All notable changes are recorded here. The project uses [ZeroVer](docs/VERSIONING.md) for release tags.
+- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit. Require explicit permission for downloads and versioned live evidence for stable builds.
+
+All notable changes are recorded here. Release versions follow ZeroVer.
 
 ## [0.5.0-rc.3] - 2026-12-03
 

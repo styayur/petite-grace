@@ -36,12 +36,19 @@ export function getCourseIdFromLocation(location: Pick<Location, "pathname">): s
   return COURSE_PATH_PATTERN.exec(location.pathname)?.[1] ?? null;
 }
 
-export function readSessionToken(cookieSource: string): string | null {
-  for (const part of cookieSource.split(";")) {
+export function readSessionToken(cookieSource: string, hostname = ""): string | null {
+  const parts = cookieSource.split(";");
+  const tenantKey = "WT-prd-access-token";
+  const key =
+    hostname === "whut.ai-augmented.com" &&
+    parts.some((part) => part.trimStart().startsWith(tenantKey + "="))
+      ? tenantKey
+      : "prd-access-token";
+  for (const part of parts) {
     const [name, ...rest] = part.trim().split("=");
-    if (name === "prd-access-token") {
+    if (name === key) {
       try {
-        return decodeURIComponent(rest.join("="));
+        return decodeURIComponent(rest.join("=")) || null;
       } catch {
         return null;
       }
@@ -129,7 +136,7 @@ export class XiaoyaApiClient implements CourseAdapter {
   }
 
   private getSessionToken(): string | null {
-    return readSessionToken(this.cookieSource());
+    return readSessionToken(this.cookieSource(), this.location.hostname);
   }
 
   private sameOrigin(path: string): string {

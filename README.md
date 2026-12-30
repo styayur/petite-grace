@@ -2,9 +2,9 @@
 
 Read course files, watch lectures and turn highlights into review cards on Xiaoya (`*.ai-augmented.com`). The userscript works with resources you already have permission to access.
 
-[Download v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [简体中文](README.zh-CN.md)
+[Install 0.5.0](https://github.com/styayur/petite-grace/releases/download/v0.5.0/petite-grace.user.js) · [Release notes](docs/releases/v0.5.0.md) · [简体中文](README.zh-CN.md)
 
-The published candidate is 0.5.0-rc.3. This branch develops Foundation. Live Xiaoya acceptance is pending. Development builds disable automatic updates.
+Foundation passed live checks in one course using script injection in Chrome for Testing. Manager installation and upgrades still need separate verification. Automatic updates follow GitHub’s latest stable release.
 
 [Architecture](docs/architecture/0007-foundation.md) · [Changelog](CHANGELOG.md)
 
@@ -20,7 +20,7 @@ Search PDFs, resume MP4/HLS playback or preview basic PPTX layouts. Animations, 
 
 ## Privacy
 
-External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. In development builds, keys stay in page-session memory and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
+External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. Provider keys stay in page-session memory and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
 
 [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Provider settings](docs/assets/screenshots/ai-settings.png)
 

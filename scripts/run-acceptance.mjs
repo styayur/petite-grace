@@ -1,3 +1,4 @@
+import { productFingerprint } from "./product.mjs";
 import { verified } from "./live-evidence.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -26,23 +27,9 @@ for (const step of steps) {
 
 const file = "docs/acceptance/v" + pkg.version + ".json";
 const record = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
-const matchesProduct = (commit) =>
-  spawnSync("git", [
-    "diff",
-    "--quiet",
-    commit,
-    "HEAD",
-    "--",
-    "src",
-    "vite.config.ts",
-    "package.json",
-    "package-lock.json",
-    "scripts/extension.mjs",
-    "scripts/notices.ts",
-    "scripts/icon.mjs",
-  ]).status === 0;
+const fingerprint = productFingerprint();
 const realPlatform =
-  verified(record, pkg.version) && matchesProduct(record.evidence.sourceCommit)
+  verified(record, pkg.version) && record.evidence.productFingerprint === fingerprint
     ? "verified"
     : "not_verified";
 const automatedPassed = Object.values(results).every((value) => value === "passed");
@@ -58,6 +45,7 @@ if (realPlatform !== "verified") blockers.push("real-platform-acceptance");
 const acceptance = {
   version: pkg.version,
   sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  productFingerprint: fingerprint,
   format: results.format,
   typecheck: results.typecheck,
   unit: results.unitIntegration,

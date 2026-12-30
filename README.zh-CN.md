@@ -2,16 +2,16 @@
 
 在小雅阅读课件、观看视频、整理获准下载的资料。笔记和复习卡片保存在本机。
 
-[公开候选版 v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [English](README.md) · [更新日志](CHANGELOG.md)
+[Duplex v0.8.0](https://github.com/styayur/petite-grace/releases/tag/v0.8.0) · [English](README.md) · [更新日志](CHANGELOG.md)
 
-**当前分支为 0.8.0-alpha.1 开发版。** 真实小雅验收仍为 NOT_VERIFIED。公开候选版使用右下角入口，下面的双端功能和截图对应本分支。
+打开课程时默认隐形。以下截图使用合成课程。
 
 ## 安装和唤起
 
-使用 Node.js 24，在仓库根目录依次执行 `npm ci` 和 `npm run build`。任选一种方式。
+任选一种方式。下载后可对照 [SHA-256 清单](https://github.com/styayur/petite-grace/releases/download/v0.8.0/SHA256SUMS.txt) 核验文件。
 
-- 用户脚本。通过脚本管理器从本地文件安装 `dist/petite-grace.user.js`。开发版关闭自动更新。升级时保留原脚本设置，选用同一来源的新文件。旧版请先导出标注。
-- Chrome。解压 `dist/petite-grace-v0.8.0-alpha.1-chrome.zip`。在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指定包含 manifest.json 的目录。升级时替换同目录中的文件，点击重新加载，然后刷新课程页。Edge 的对应入口为 `edge://extensions`，尚未验证。
+- 用户脚本。使用脚本管理器打开 [安装链接](https://github.com/styayur/petite-grace/releases/download/v0.8.0/petite-grace.user.js)。正式版通过 GitHub Latest 检查更新，升级前请先备份记录。
+- Chrome。解压 [Chrome 扩展 ZIP](https://github.com/styayur/petite-grace/releases/download/v0.8.0/petite-grace-v0.8.0-chrome.zip)。在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指定包含 manifest.json 的目录。升级时替换同目录中的文件，点击重新加载，然后刷新课程页。Edge 的对应入口为 `edge://extensions`，尚未验证。
 - 卸载前按需备份，在资料库清除本地数据，再从管理器移除脚本或扩展并刷新。单独卸载不会清除站点数据。
 
 登录小雅后按 **Alt + G** 搜索命令，按 **Alt + Shift + G** 直接打开工作区。输入框和中文输入法组合输入期间暂停唤起。冲突时可用脚本菜单或扩展图标，再进入「快捷键与帮助」换键。双端同时安装时扩展优先。先关闭当前工作区，再使用另一端的入口切换。
@@ -36,6 +36,8 @@
 
 「资料库 → 备份、迁移与清除」可导出 JSON，导入时先查看新增与冲突数量。已存在的标识保留本机版本。请保存原始备份，核对无误后再清理。双端在同一浏览器配置和站点下共享 IndexedDB，站点脚本可能读取学习记录。不同账号请使用不同浏览器配置。旧版曾将外部密钥保存在站点数据库，本版仅在内存中使用，关闭工作区即清除内存密钥。外部 AI 默认关闭，需主动设置并同意发送。常规备份排除凭据、密钥、AI 缓存和临时地址。
 
-无法加载时先确认平台登录和原生访问权限。链接过期请刷新目录，限流时稍后重试。跨域限制、DRM、失效资源和仅预览资源不能保证下载。遇到存储失败请先备份，检查磁盘与站点配额。
+无法加载时先确认平台登录和原生访问权限。链接过期请刷新目录，限流时稍后重试。大文件预览请求在 120 秒后超时。遇到「signal timed out」时可等待网络恢复，切换到其他资料再重新打开。实测一份课件能在脚本端预览，扩展端曾遇超时和请求受阻。此时请回到平台预览。跨域限制、DRM、失效资源和仅预览资源不能保证下载。遇到存储失败请先备份，检查磁盘与站点配额。
 
 [权限与运行机制](docs/architecture/0009-duplex.md) · [兼容性](docs/compatibility/browser-matrix.md) · [隐私](PRIVACY.md) · [安全](SECURITY.md) · [版本](docs/VERSIONING.md) · [AGPL-3.0-only](LICENSE) · [授权范围](LICENSING.md)
+
+从源码构建请使用 Node.js 24，依次执行 `npm ci` 和 `npm run build`。扩展采用手动加载，尚未在 Chrome 应用商店上架。

@@ -1,0 +1,171 @@
+{
+  "version": "0.8.0",
+  "realPlatform": "verified",
+  "evidence": {
+    "sourceCommit": "e5b2a83d5ad36d6f957551b2f82c4cd1d774ea19",
+    "productFingerprint": "b32f2b881a6dd5372cac05d0e662593a7045039d53591984b4d80bc92492fb4d",
+    "method": "Authorized live course. Userscript loaded by browser automation and unpacked MV3 ZIP loaded in a second test profile. The owner signed in separately. No claim of manager-specific acceptance.",
+    "live": [
+      {
+        "runtime": "userscript",
+        "check": "course",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The full native top-level sequence matched and the resource list was populated."
+      },
+      {
+        "runtime": "userscript",
+        "check": "reading",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The PDF opened with the previously saved layout and zoom. Text and highlights rendered."
+      },
+      {
+        "runtime": "userscript",
+        "check": "annotations",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The imported highlight and note rendered after the update and the full backup included the note."
+      },
+      {
+        "runtime": "userscript",
+        "check": "permissions",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Compared enabled and disabled actions, and exercised only one previously verified downloadable PDF."
+      },
+      {
+        "runtime": "userscript",
+        "check": "navigation",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Closed the workspace, entered a folder and returned to one launcher."
+      },
+      {
+        "runtime": "userscript",
+        "check": "palette",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial page and command palette made no course requests. Alt+G, focused search, Enter, Escape and Alt+Shift+G worked."
+      },
+      {
+        "runtime": "userscript",
+        "check": "archive",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial format was ZIP. After indexing and reopening the same course the added filter was empty. The one-file ZIP matched the intended folder and PDF. Independent SHA-256 matched both lists, with no failed entries or signed links."
+      },
+      {
+        "runtime": "userscript",
+        "check": "resume",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Cancelled a single-item task, reopened the course, verified the checkpoint and manually resumed. The browser delivered exactly one ZIP containing the requested PDF."
+      },
+      {
+        "runtime": "userscript",
+        "check": "migration",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Exported a local backup and imported it into the extension profile. Imported a new favorite in the other direction while existing keys were skipped. The file was marked as a favorite after reopening."
+      },
+      {
+        "runtime": "userscript",
+        "check": "upgrade",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Replaced 0.7.0 by 0.8.0 on the next navigation in the same test profile. The note, PDF view preferences and local index remained available."
+      },
+      {
+        "runtime": "extension",
+        "check": "course",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The full native top-level sequence matched and the resource list was populated."
+      },
+      {
+        "runtime": "extension",
+        "check": "reading",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "A real PDF rendered with selectable text. A video played muted and decoded frames."
+      },
+      {
+        "runtime": "extension",
+        "check": "annotations",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The note and highlight migrated from the script, were exported and restored after deletion."
+      },
+      {
+        "runtime": "extension",
+        "check": "permissions",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Compared enabled and disabled actions, and exercised only one previously verified downloadable PDF."
+      },
+      {
+        "runtime": "extension",
+        "check": "navigation",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Closed the workspace, entered a folder and returned to one launcher."
+      },
+      {
+        "runtime": "extension",
+        "check": "palette",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial page and command palette made no course requests. Alt+G, focused search, Enter, Escape and Alt+Shift+G worked."
+      },
+      {
+        "runtime": "extension",
+        "check": "archive",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial format was ZIP. After indexing and reopening the same course the added filter was empty. The one-file ZIP matched the intended folder and PDF. Independent SHA-256 matched both lists, with no failed entries or signed links."
+      },
+      {
+        "runtime": "extension",
+        "check": "resume",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Cancelled a single-item task, reopened the course, verified the checkpoint and manually resumed. The browser delivered exactly one ZIP containing the requested PDF."
+      },
+      {
+        "runtime": "extension",
+        "check": "migration",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Imported the script backup with conflict preview and confirmed the note on the PDF. Exported the new favorite and confirmed it in the script profile."
+      },
+      {
+        "runtime": "extension",
+        "check": "upgrade",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Upgraded an unpacked alpha.1 in the same directory via the extension manager with developer mode enabled. Verified the numeric version, toolbar preference, isolated content script and silent launch."
+      }
+    ]
+  }
+}

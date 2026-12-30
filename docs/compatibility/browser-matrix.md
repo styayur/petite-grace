@@ -22,6 +22,8 @@
 
 The Foundation build ran on one authorized course via direct script injection. The top-level order matched the native view. PDF search, zoom, reload, annotation export and import, PPTX navigation, video decoding and returning from a native folder were exercised.
 
+Silhouette also passed live keyboard launch, palette search, quiet initial loading and workspace closure.
+
 ## Not tested
 
 - Installation and update through a userscript manager

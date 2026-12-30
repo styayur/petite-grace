@@ -2,9 +2,9 @@
 
 在小雅教学平台（`*.ai-augmented.com`）阅读课件、观看视频、标注并复习。用户脚本仅处理你已获授权访问的课程资源。
 
-[安装 0.5.0](https://github.com/styayur/petite-grace/releases/download/v0.5.0/petite-grace.user.js) · [发行说明](docs/releases/v0.5.0.md) · [English](README.md)
+[安装 0.6.0](https://github.com/styayur/petite-grace/releases/download/v0.6.0/petite-grace.user.js) · [发行说明](docs/releases/v0.6.0.md) · [English](README.md)
 
-Foundation 在 Chrome for Testing 的一门真实课程中完成脚本注入验收。脚本管理器安装和升级仍待单独验证。自动更新跟随 GitHub 最新稳定版。
+Silhouette 在 Chrome for Testing 的一门真实课程中完成脚本注入验收。脚本管理器安装和升级仍待单独验证。自动更新跟随 GitHub 最新稳定版。
 
 [架构设计](docs/architecture/0007-foundation.md) · [更新日志](CHANGELOG.md)
 
@@ -15,7 +15,7 @@ Foundation 在 Chrome for Testing 的一门真实课程中完成脚本注入验�
 1. 安装 Tampermonkey、ScriptCat 或兼容的 Chromium 用户脚本管理器。
 2. 从 GitHub Releases 安装 `petite-grace.user.js`。
 3. 登录小雅平台并打开课程页面。
-4. 点击右下角 Petite Grace 入口，进入全屏学习工作区。
+4. 按 Alt+G 打开命令面板，或按 Alt+Shift+G 直接进入学习工作区。按 Esc 退出。快捷键冲突时，从脚本管理器菜单打开面板并选择「快捷键与帮助」。
 
 ## 核心能力
 

@@ -51,4 +51,28 @@ describe("course mapping", () => {
     expect(inferResourceKind(null, "photo.webp")).toBe("image");
     expect(inferResourceKind(null, "homework", { is_exercise: true })).toBe("exercise");
   });
+  it("preserves numeric folders, hides the transport root and respects sibling positions", () => {
+    const result = mapCourseSnapshot({
+      courseId: "course",
+      resources: [
+        { id: "root", parent_id: "outside", name: "root", sort_position: 0, type: 1 },
+        { id: "last", parent_id: "root", name: "A", sort_position: 3, type: 1 },
+        { id: "first", parent_id: "root", name: "Z", sort_position: 2, type: 1 },
+        { id: "b", parent_id: "first", name: "b.pdf", sort_position: 2, type: 6, download: 1 },
+        { id: "a", parent_id: "first", name: "a.pdf", sort_position: 1, type: 6, download: 2 },
+        {
+          id: "c",
+          parent_id: "last",
+          name: "c.pdf",
+          sort_position: 3,
+          type: 6,
+          download: 2,
+          can_download: 0,
+        },
+      ],
+    });
+    expect(result.rootChapterIds).toEqual(["first", "last"]);
+    expect(result.chapters[0]?.resourceIds).toEqual(["a", "b"]);
+    expect(result.resources.map((r) => r.downloadAllowed)).toEqual([true, false, false]);
+  });
 });

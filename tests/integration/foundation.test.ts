@@ -77,6 +77,7 @@ it("selects only the scoped tenant session and notices session changes on the ne
   });
   await client.loadCourse("123456789012");
   expect(fetchImpl).toHaveBeenCalledTimes(2);
+  expect(String(fetchImpl.mock.calls[1]?.[0])).toContain("/queryCourseResources/v2?group_id=");
   expect(readSessionToken(cookie, "other.ai-augmented.com")).toBe("legacy");
   expect(readSessionToken(cookie, "whut.ai-augmented.com.invalid")).toBe("legacy");
   expect(

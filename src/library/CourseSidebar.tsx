@@ -178,6 +178,7 @@ function ResourceRow({
         <button
           type="button"
           title={`下载 ${resource.title}`}
+          disabled={resource.downloadAllowed === false}
           aria-label={`下载 ${resource.title}`}
           onClick={(event) => {
             event.stopPropagation();

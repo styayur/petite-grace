@@ -135,6 +135,9 @@ export class XiaoyaApiClient implements CourseAdapter {
     return getCourseIdFromLocation(this.location);
   }
 
+  getResourceId() {
+    return new URLSearchParams((this.location as Partial<Location>).search ?? "").get("resourceId");
+  }
   private getSessionToken(): string | null {
     return readSessionToken(this.cookieSource(), this.location.hostname);
   }
@@ -183,19 +186,22 @@ export class XiaoyaApiClient implements CourseAdapter {
     const visit = visitEnvelope.data as XiaoyaVisitData;
     const courseSiteId = visit?.site_id ? String(visit.site_id) : null;
 
-    let resourceEnvelope = await this.requestJson(
-      `/api/jx-iresource/resource/queryCourseResources?group_id=${encodeURIComponent(courseId)}`,
-    );
+    const route =
+      this.location.hostname === "whut.ai-augmented.com"
+        ? "queryCourseResources/v2"
+        : "queryCourseResources";
+    const resourcePath =
+      "/api/jx-iresource/resource/" + route + "?group_id=" + encodeURIComponent(courseId);
+    let resourceEnvelope = await this.requestJson(resourcePath);
     if (String(resourceEnvelope.code) === "50007" && courseSiteId) {
       const access = await this.requestJson(
         `/api/jx-iresource/group/access/authorization?site_id=${encodeURIComponent(courseSiteId)}&role_type=4`,
       );
       const accessToken = asEnvelope(access).data as { access_group_token?: string } | undefined;
       if (accessToken?.access_group_token) {
-        resourceEnvelope = await this.requestJson(
-          `/api/jx-iresource/resource/queryCourseResources?group_id=${encodeURIComponent(courseId)}`,
-          { headers: { "X-Course-Access": accessToken.access_group_token } },
-        );
+        resourceEnvelope = await this.requestJson(resourcePath, {
+          headers: { "X-Course-Access": accessToken.access_group_token },
+        });
       }
     }
     if (!resourceEnvelope.success) {

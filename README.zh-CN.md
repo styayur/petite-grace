@@ -2,16 +2,16 @@
 
 在小雅阅读课件、观看视频、整理获准下载的资料。笔记和复习卡片保存在本机。
 
-[Duplex v0.8.0](https://github.com/styayur/petite-grace/releases/tag/v0.8.0) · [English](README.md) · [更新日志](CHANGELOG.md)
+[Assurance v0.8.1](https://github.com/styayur/petite-grace/releases/tag/v0.8.1) · [English](README.md) · [更新日志](CHANGELOG.md)
 
 打开课程时默认隐形。以下截图使用合成课程。
 
 ## 安装和唤起
 
-任选一种方式。下载后可对照 [SHA-256 清单](https://github.com/styayur/petite-grace/releases/download/v0.8.0/SHA256SUMS.txt) 核验文件。
+任选一种方式。下载后可对照 [SHA-256 清单](https://github.com/styayur/petite-grace/releases/download/v0.8.1/SHA256SUMS.txt) 核验文件。
 
-- 用户脚本。使用脚本管理器打开 [安装链接](https://github.com/styayur/petite-grace/releases/download/v0.8.0/petite-grace.user.js)。正式版通过 GitHub Latest 检查更新，升级前请先备份记录。
-- Chrome。解压 [Chrome 扩展 ZIP](https://github.com/styayur/petite-grace/releases/download/v0.8.0/petite-grace-v0.8.0-chrome.zip)。在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指定包含 manifest.json 的目录。升级时替换同目录中的文件，点击重新加载，然后刷新课程页。Edge 的对应入口为 `edge://extensions`，尚未验证。
+- 用户脚本。使用脚本管理器打开 [安装链接](https://github.com/styayur/petite-grace/releases/download/v0.8.1/petite-grace.user.js)。正式版通过 GitHub Latest 检查更新，升级前请先备份记录。
+- Chrome。解压 [Chrome 扩展 ZIP](https://github.com/styayur/petite-grace/releases/download/v0.8.1/petite-grace-v0.8.1-chrome.zip)。在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指定包含 manifest.json 的目录。升级时替换同目录中的文件，点击重新加载，然后刷新课程页。Edge 的对应入口为 `edge://extensions`，尚未验证。
 - 卸载前按需备份，在资料库清除本地数据，再从管理器移除脚本或扩展并刷新。单独卸载不会清除站点数据。
 
 登录小雅后按 **Alt + G** 搜索命令，按 **Alt + Shift + G** 直接打开工作区。输入框和中文输入法组合输入期间暂停唤起。冲突时可用脚本菜单或扩展图标，再进入「快捷键与帮助」换键。双端同时安装时扩展优先。先关闭当前工作区，再使用另一端的入口切换。
@@ -26,7 +26,7 @@
 
 1. 在「课程归档」检查路径。默认保留平台顺序，优先使用显式顺序字段，缺失时按响应顺序回退。可切换中文、阿拉伯数字和罗马数字自然排序或本地自定义顺序。
 2. 用章节、文件名、格式、大小、日期和变化状态缩小范围。下载只处理当前筛选中勾选的文件。多选章节时先清空，逐章加入，再清除章节筛选核对范围。
-3. 点击「开始下载」。默认 ZIP 分卷，可改为原文件。只接受平台明确允许下载的文件。无法核实或仅预览时请回到平台处理。ZIP 和浏览器下载单文件上限为 64 MiB，大文件可选择原文件并指定保存目录。开发版只保留本卷成功下载的文件及其所在目录，按实际下载大小合卷，每卷最多 64 MiB 文件内容、500 项。v0.8.0 对大小未知的文件单独分卷。浏览器可能要求允许连续下载。可用时请主动选择保存目录。
+3. 点击「开始下载」。默认 ZIP 分卷，可改为原文件。只接受平台明确允许下载的文件。无法核实或仅预览时请回到平台处理。ZIP 和浏览器下载单文件上限为 64 MiB，大文件可选择原文件并指定保存目录。只保留本卷成功下载的文件及其所在目录，按实际下载大小合卷，每卷最多 64 MiB 文件内容、500 项。浏览器可能要求允许连续下载。可用时请主动选择保存目录。
 4. 每卷可附 `_Grace` 清单。解压后运行 `sha256sum -c _Grace/checksums.sha256`。浏览器接收下载请求后请核对实际保存结果。关闭页面或面板会中断当前卷，下次打开可恢复未完成项或仅重试失败项，文件从头下载。
 5. 首次按需建立本地索引。之后先刷新目录并查看新增、更新、移动、改名和待复核项，核实后再更新快照。未检出不代表资源已删除。资料库支持按路径搜索、收藏筛选和查看下载记录。
 

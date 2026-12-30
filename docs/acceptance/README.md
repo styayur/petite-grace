@@ -33,3 +33,7 @@ The integration suite feeds 1 MiB synthetic chunks on Node 24.19.0 on Windows. A
 On Windows, Ryzen 7 H 255 with 22.8 GiB RAM and Chrome for Testing 160.0.8195.19, one synthetic course navigation per build issued two application requests at rest on 6270102 and zero on the 0.8.0 userscript. The idle sample used one second to settle followed by 1.5 seconds of observation. Across 30 synthetic workspace and route changes the total was 60 requests. Sampled JS heap was 10.89 MiB at rest, peaked at 15.01 MiB and measured 12.33 MiB after forced collection. This short sample cannot establish long-session memory behavior.
 
 With CAPTURE_SCREENSHOTS enabled the Playwright product test measured 65 ms on first invocation and 113.1 ms at P95 for the following 99 invocations. Timing spans driver input through the next animation frame. The bundle was already injected. Browser load, manager overhead and network times will vary.
+
+## Assurance 0.8.1 exception
+
+The owner authorized release without a local extension ZIP retest. For the exact reviewed 0.8.1 product fingerprint only, record live coverage as partial, with the ZIP and dependent cross-runtime transfer explicitly waived. All nine other userscript paths and all automated gates remain required. This decision does not apply to subsequent builds.

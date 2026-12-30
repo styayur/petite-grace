@@ -1,3 +1,7 @@
+# Assurance v0.8.1
+
+The owner-installed userscript passed the filtered live archive and recovery scenarios. The unpacked Chrome extension passed controlled coexistence tests. Local extension ZIP and cross-runtime checks were waived. See [live observations](../acceptance/v0.8.1.json). The older matrix below records Duplex only.
+
 # Duplex v0.8.0 compatibility
 
 Chrome for Testing 160.0.8195.19 on Windows ran a manager-free userscript and a locally unpacked MV3 ZIP against one authorized course. The [live observations](../acceptance/v0.8.0.json) cover the core paths. Automated fixtures also exercise error recovery and coexistence. PASS covers the samples exercised in these profiles.

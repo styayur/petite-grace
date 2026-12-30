@@ -53,7 +53,7 @@ export function AiSettingsModal({ configs, onClose, onSave, onNotify }: AiSettin
         <header class="pg-modal-header">
           <div>
             <h2>AI Provider 设置</h2>
-            <p>API Key 只保存在本机 IndexedDB，不会进入普通数据导出。</p>
+            <p>密钥仅在当前页面内存中使用。更改地址后请重新填写。</p>
           </div>
           <button class="pg-icon-button" type="button" aria-label="关闭设置" onClick={onClose}>
             <CloseIcon />
@@ -90,6 +90,8 @@ export function AiSettingsModal({ configs, onClose, onSave, onNotify }: AiSettin
                       value={config.baseUrl}
                       onInput={(event) =>
                         update(config.id, {
+                          apiKey: undefined,
+                          enabled: false,
                           baseUrl: (event.currentTarget as HTMLInputElement).value,
                         })
                       }

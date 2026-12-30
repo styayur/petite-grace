@@ -168,6 +168,7 @@ export function ResourceViewer({
             <button
               class="pg-button pg-button-primary"
               type="button"
+              disabled={resource.downloadAllowed === false}
               onClick={() => void onDownload(resource)}
             >
               <DownloadIcon /> 下载原始文件
@@ -204,6 +205,7 @@ export function ResourceViewer({
         <button
           class="pg-button pg-button-primary"
           type="button"
+          disabled={resource.downloadAllowed === false}
           onClick={() => void onDownload(resource)}
         >
           <DownloadIcon /> 下载原始文件

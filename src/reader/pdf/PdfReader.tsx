@@ -9,7 +9,7 @@ import {
 import type { CourseAdapter, ResourceRecord } from "../../platform/xiaoya/types";
 import { readingRepository } from "../../storage/repositories";
 import type { PdfLayout, ReadingState, ZoomMode } from "../types";
-import { loadPdfJs } from "./pdfjs";
+import { loadPdfJs, releasePdfJsWorker } from "./pdfjs";
 import { DownloadIcon, SearchIcon } from "../../ui/icons";
 
 const DEFAULT_PAGE_WIDTH = 612;
@@ -56,7 +56,6 @@ function PdfPage({
   annotations,
   selectedAnnotationId,
   onSelectAnnotation,
-  onMeasured,
 }: {
   pdfDocument: PDFDocumentProxy;
   pageNumber: number;
@@ -66,7 +65,6 @@ function PdfPage({
   annotations: Annotation[];
   selectedAnnotationId: string | null;
   onSelectAnnotation: (annotation: Annotation) => void;
-  onMeasured: (page: number, aspect: number) => void;
 }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -98,6 +96,7 @@ function PdfPage({
     }
     let cancelled = false;
     let page: PDFPageProxy | null = null;
+    let rendering: ReturnType<PDFPageProxy["render"]> | undefined;
     let textLayer: { cancel: () => void } | null = null;
     const canvas = canvasRef.current;
     const textLayerElement = textLayerRef.current;
@@ -109,7 +108,6 @@ function PdfPage({
         page = await pdfDocument.getPage(pageNumber);
         if (cancelled) return;
         const viewport = page.getViewport({ scale });
-        onMeasured(pageNumber, viewport.width / viewport.height);
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) throw new Error("无法创建 PDF 画布");
@@ -117,12 +115,13 @@ function PdfPage({
         canvas.height = Math.floor(viewport.height * ratio);
         canvas.style.width = `${viewport.width}px`;
         canvas.style.height = `${viewport.height}px`;
-        await page.render({
+        rendering = page.render({
           canvas,
           canvasContext: context,
           viewport,
           transform: ratio === 1 ? undefined : [ratio, 0, 0, ratio, 0, 0],
-        }).promise;
+        });
+        await rendering.promise;
         if (cancelled) return;
 
         const textContent = await page.getTextContent();
@@ -148,9 +147,13 @@ function PdfPage({
 
     return () => {
       cancelled = true;
+      rendering?.cancel();
       textLayer?.cancel();
+      canvas.width = 0;
+      canvas.height = 0;
+      textLayerElement.replaceChildren();
     };
-  }, [visible, pdfDocument, pageNumber, scale, onMeasured]);
+  }, [visible, pdfDocument, pageNumber, scale]);
 
   return (
     <div
@@ -259,7 +262,8 @@ export function PdfReader({
 
   useEffect(() => {
     let cancelled = false;
-    let loadedDocument: PDFDocumentProxy | null = null;
+    let task: PDFDocumentProxy["loadingTask"] | undefined;
+    let timer: number | undefined;
     const abortController = new AbortController();
     setLoading(true);
     setError(null);
@@ -272,15 +276,16 @@ export function PdfReader({
       .then(async ([bytes, saved]) => {
         if (cancelled) return;
         const pdfjs = await loadPdfJs();
-        const task = pdfjs.getDocument({
+        if (cancelled) {
+          releasePdfJsWorker();
+          return;
+        }
+        task = pdfjs.getDocument({
           data: new Uint8Array(bytes),
           useSystemFonts: true,
         });
-        loadedDocument = await task.promise;
-        if (cancelled) {
-          await loadedDocument.loadingTask.destroy();
-          return;
-        }
+        const loadedDocument = await task.promise;
+        if (cancelled) return;
         setPdfDocument(loadedDocument);
         setNumPages(loadedDocument.numPages);
         const firstPage = await loadedDocument.getPage(1);
@@ -294,7 +299,7 @@ export function PdfReader({
           setCurrentPage(clamp(saved.page, 1, loadedDocument.numPages));
         }
         setLoading(false);
-        window.setTimeout(() => setRestored(true), 120);
+        timer = window.setTimeout(() => setRestored(true), 120);
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
@@ -304,7 +309,9 @@ export function PdfReader({
     return () => {
       cancelled = true;
       abortController.abort();
-      if (loadedDocument) void loadedDocument.loadingTask.destroy();
+      clearTimeout(timer);
+      void task?.destroy().catch(() => undefined);
+      releasePdfJsWorker();
     };
   }, [resource, adapter, docId]);
 
@@ -704,7 +711,6 @@ export function PdfReader({
                   annotations={annotations.filter((annotation) => annotation.page === index + 1)}
                   selectedAnnotationId={selectedAnnotationId}
                   onSelectAnnotation={onSelectAnnotation}
-                  onMeasured={() => undefined}
                 />
               ))
             : null}

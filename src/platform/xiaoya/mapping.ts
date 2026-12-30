@@ -9,6 +9,7 @@ import type {
 type RawRecord = Record<string, unknown>;
 
 const ORDER_FIELDS = [
+  "sort_position",
   "display_order",
   "displayOrder",
   "sort",
@@ -41,6 +42,20 @@ function asBoolean(value: unknown): boolean {
   return value === true || value === 1 || value === "1" || value === "true";
 }
 
+export function downloadPermission(record: RawRecord): boolean | undefined {
+  const flags = [record.can_download, record.download_permission, record.canDownload].filter(
+    (v) => v != null,
+  );
+  if (
+    asBoolean(record.preview_only) ||
+    asBoolean(record.is_preview) ||
+    flags.some((v) => !asBoolean(v))
+  )
+    return false;
+  // The numeric course tree uses an enum. Only 2 is explicitly downloadable.
+  if (record.download != null) return record.download === 2 || record.download === "2";
+  return flags.length ? true : undefined;
+}
 function parseOrder(record: RawRecord): number | null {
   for (const field of ORDER_FIELDS) {
     const value = record[field];
@@ -151,6 +166,7 @@ export function inferResourceKind(
 }
 
 function isChapterRecord(record: RawRecord, hasChildren: boolean): boolean {
+  if (asString(record.type) === "1" && record.sort_position != null) return true;
   if (asBoolean(record.is_chapter) || asBoolean(record.isChapter)) return true;
   if (asBoolean(record.is_folder) || asBoolean(record.isFolder)) return true;
   const typeText =
@@ -216,6 +232,20 @@ export function mapCourseSnapshot(input: {
     if (parentId) childCount.set(parentId, (childCount.get(parentId) ?? 0) + 1);
   });
 
+  // Some trees include a technical root above all visible folders.
+  const rootsInResponse = [...rawById].filter(([id]) => !rawById.has(parentById.get(id) ?? ""));
+  if (rootsInResponse.length === 1) {
+    const [rootId, root] = rootsInResponse[0]!;
+    if (
+      asString(root.type) === "1" &&
+      root.name === "root" &&
+      Number(root.sort_position) === 0 &&
+      childCount.has(rootId)
+    ) {
+      rawById.delete(rootId);
+      for (const [id, parent] of parentById) if (parent === rootId) parentById.set(id, null);
+    }
+  }
   let explicitFieldCount = 0;
   const chapters: ChapterNode[] = [];
   const chapterByRawId = new Map<string, ChapterNode>();
@@ -270,6 +300,7 @@ export function mapCourseSnapshot(input: {
           asString(record.fileId),
         videoId: asString(record.video_id) ?? asString(record.videoId),
         url: asString(record.url) ?? asString(record.file_url) ?? null,
+        downloadAllowed: downloadPermission(record),
         sourceMetadata: {
           type: asString(record.type),
           groupId: asString(record.group_id) ?? asString(record.groupId),

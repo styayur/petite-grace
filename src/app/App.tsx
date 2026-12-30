@@ -20,7 +20,6 @@ import { ResourceViewer } from "../reader/ResourceViewer";
 import { saveBlob, DownloadQueue, type DownloadTask } from "../downloads/queue";
 import {
   annotationRepository,
-  coursesRepository,
   reviewRepository,
   settingsRepository,
 } from "../storage/repositories";
@@ -60,11 +59,6 @@ interface AppProps {
 interface Notice {
   message: string;
   tone: "info" | "error";
-}
-
-function getShadowHost(node: Node): HTMLElement | null {
-  const root = node.getRootNode();
-  return root instanceof ShadowRoot ? (root.host as HTMLElement) : null;
 }
 
 export function App({ adapter, initialCourse, onClose }: AppProps) {
@@ -113,14 +107,13 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
     [],
   );
 
-  useEffect(() => downloadQueue.subscribe(setTasks), [downloadQueue]);
-
   useEffect(() => {
-    const host = getShadowHost(document.createElement("div"));
-    const root = document.querySelector("petite-grace-root");
-    if (root) root.setAttribute("data-theme", theme);
-    void host;
-  }, [theme]);
+    const off = downloadQueue.subscribe(setTasks);
+    return () => {
+      off();
+      for (const t of downloadQueue.list()) downloadQueue.cancel(t.id);
+    };
+  }, [downloadQueue]);
 
   useEffect(() => {
     void settingsRepository.get("theme", "light").then((value) => {
@@ -150,18 +143,11 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
     }
     let cancelled = false;
     setLoading(true);
-    void coursesRepository
-      .get(courseId)
-      .then((cached) => {
-        if (!cancelled && cached) setCourse(cached);
-      })
-      .catch(() => undefined);
     void adapter
       .loadCourse(courseId)
       .then((snapshot) => {
         if (cancelled) return;
         setCourse(snapshot);
-        void coursesRepository.put(snapshot).catch(() => undefined);
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
@@ -262,14 +248,18 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
     if (!course || selectedResourceId) return;
     const firstChapter = course.rootChapterIds[0] ?? null;
     setActiveChapterId(firstChapter);
+    const requested = adapter.getResourceId?.();
+    const current = course.resources.find((r) => r.id === requested);
+    if (!current && adapter.getResourceId && course.resources.length > 1) return;
     const firstResource =
+      current ??
       course.resources.find((resource) => resource.chapterId === firstChapter) ??
       course.resources[0];
     if (firstResource) {
       setSelectedResourceId(firstResource.id);
       setActiveChapterId(firstResource.chapterId ?? firstChapter);
     }
-  }, [course, selectedResourceId]);
+  }, [course, selectedResourceId, adapter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -446,7 +436,9 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
   // A second shortcut can arrive as soon as the new panel state is visible.
   useLayoutEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
+      const target = event.composedPath()[0] as HTMLElement | null;
+      if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey)
+        return;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.key === "Escape") {
         if (showReaderPreferences) setShowReaderPreferences(false);
@@ -670,6 +662,7 @@ export function App({ adapter, initialCourse, onClose }: AppProps) {
               <button
                 class="pg-button pg-button-subtle"
                 type="button"
+                disabled={selectedResource.downloadAllowed === false}
                 onClick={() => void downloadResource(selectedResource)}
               >
                 <DownloadIcon /> 下载

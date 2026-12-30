@@ -1,0 +1,51 @@
+{
+  "version": "0.5.0",
+  "realPlatform": "verified",
+  "evidence": {
+    "sourceCommit": "39074a1c21e023e4c6174d5b41e2e9c11383ffc2",
+    "productFingerprint": "99e7cdd39026807087a0283fe29fa8f5676892f5085b4547c50943633d3ca0c4",
+    "method": "Authorized live course. Userscript bundle loaded by browser automation. No claim of manager-specific acceptance.",
+    "live": [
+      {
+        "runtime": "userscript",
+        "check": "course",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "All visible top-level folders matched the native order. Both course requests succeeded."
+      },
+      {
+        "runtime": "userscript",
+        "check": "reading",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "PDF text search and zoom worked. The saved page and two-page layout returned after reload. A slide deck advanced to the next slide. Video decoded and playback advanced."
+      },
+      {
+        "runtime": "userscript",
+        "check": "annotations",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Created a highlight and note, exported them, removed the test item and restored it from the local export."
+      },
+      {
+        "runtime": "userscript",
+        "check": "permissions",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Compared both numeric permission states with visible native download controls. A preview-only presentation rendered with its download action disabled."
+      },
+      {
+        "runtime": "userscript",
+        "check": "navigation",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Closed the workspace, entered a native folder, returned to the course directory and found one mounted host."
+      }
+    ]
+  }
+}

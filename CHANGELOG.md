@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes are recorded here. The project follows semantic versioning for release tags.
+## [0.5.0] · Foundation
+
+- Read the tenant course tree in platform order. Hide the transport root, retain empty folders and distinguish downloadable files from preview-only resources. Wait for resource selection on multi-file course pages.
+- Attach video playback only after the saved position is available.
+
+- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit. Require explicit permission for downloads and versioned live evidence for stable builds.
+
+All notable changes are recorded here. Release versions follow ZeroVer.
 
 ## [0.5.0-rc.3] - 2026-12-03
 

@@ -3,8 +3,8 @@ import type { AiRequest, AiResponse, ModelInfo, ProviderConfig } from "../types"
 
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 
-function endpoint(baseUrl: string, path: string, apiKey: string): string {
-  return `${baseUrl.replace(/\/$/, "")}/${path}?key=${encodeURIComponent(apiKey)}`;
+function endpoint(baseUrl: string, path: string): string {
+  return `${baseUrl.replace(/\/$/, "")}/${path}`;
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -22,7 +22,8 @@ export async function discoverGeminiModels(
   apiKey: string,
   fetchImpl: typeof fetch,
 ): Promise<ModelInfo[]> {
-  const response = await fetchImpl(endpoint(config.baseUrl, "models", apiKey), {
+  const response = await fetchImpl(endpoint(config.baseUrl, "models"), {
+    headers: { "x-goog-api-key": apiKey },
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw classifyHttpError(response.status);
@@ -64,10 +65,10 @@ export async function chatGemini(
       parts: [{ text: message.content }],
     }));
   const response = await fetchImpl(
-    endpoint(config.baseUrl, `models/${encodeURIComponent(request.model)}:generateContent`, apiKey),
+    endpoint(config.baseUrl, `models/${encodeURIComponent(request.model)}:generateContent`),
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: system ? { parts: [{ text: system }] } : undefined,
         contents,

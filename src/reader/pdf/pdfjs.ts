@@ -6,16 +6,10 @@ let modulePromise: Promise<PdfModule> | null = null;
 let workerUrl: string | null = null;
 
 export async function loadPdfJs(): Promise<PdfModule> {
-  if (!modulePromise) {
-    modulePromise = import("pdfjs-dist").then((module) => {
-      if (!workerUrl) {
-        workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
-      }
-      module.GlobalWorkerOptions.workerSrc = workerUrl;
-      return module;
-    });
-  }
-  return modulePromise;
+  const module = await (modulePromise ??= import("pdfjs-dist"));
+  workerUrl ??= URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+  module.GlobalWorkerOptions.workerSrc = workerUrl;
+  return module;
 }
 
 export function releasePdfJsWorker(): void {

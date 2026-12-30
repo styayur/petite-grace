@@ -1,7 +1,9 @@
 import type { ProviderConfig } from "./types";
 import { DEFAULT_PROVIDER_CONFIGS } from "./providers/registry";
-import { providerSecretRepository, settingsRepository } from "../storage/repositories";
+import { settingsRepository } from "../storage/repositories";
 
+export const sessionKeys = new Map<string, string>();
+const key = (config: ProviderConfig) => JSON.stringify([config.id, config.baseUrl]);
 const SETTINGS_KEY = "aiProviderConfigs";
 
 export async function loadProviderConfigs(): Promise<ProviderConfig[]> {
@@ -20,7 +22,7 @@ export async function loadProviderConfigs(): Promise<ProviderConfig[]> {
   return Promise.all(
     merged.map(async (config) => ({
       ...config,
-      apiKey: (await providerSecretRepository.get(config.id)) ?? undefined,
+      apiKey: sessionKeys.get(key(config)) ?? undefined,
     })),
   );
 }
@@ -28,17 +30,6 @@ export async function loadProviderConfigs(): Promise<ProviderConfig[]> {
 export async function saveProviderConfigs(configs: ProviderConfig[]): Promise<void> {
   const sanitized = configs.map(({ apiKey: _apiKey, ...config }) => config);
   await settingsRepository.put(SETTINGS_KEY, sanitized);
-  await Promise.all(
-    configs.map(async (config) => {
-      if (config.apiKey) {
-        await providerSecretRepository.put({
-          providerId: config.id,
-          apiKey: config.apiKey,
-          updatedAt: new Date().toISOString(),
-        });
-      } else {
-        await providerSecretRepository.delete(config.id);
-      }
-    }),
-  );
+  sessionKeys.clear();
+  for (const config of configs) if (config.apiKey) sessionKeys.set(key(config), config.apiKey);
 }

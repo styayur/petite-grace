@@ -46,8 +46,9 @@ export interface PetiteGraceDB extends DBSchema {
   };
 }
 
-export const dbPromise = openDB<PetiteGraceDB>("petite-grace", 2, {
-  upgrade(db, oldVersion) {
+export const dbPromise = openDB<PetiteGraceDB>("petite-grace", 3, {
+  upgrade(db, oldVersion, _version, tx) {
+    if (oldVersion > 0 && oldVersion < 3) void tx.objectStore("courses").clear();
     if (oldVersion < 1) {
       db.createObjectStore("courses", { keyPath: "courseId" });
       db.createObjectStore("readingStates", { keyPath: "documentId" });

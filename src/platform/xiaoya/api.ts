@@ -1,4 +1,4 @@
-import { mapCourseSnapshot } from "./mapping";
+import { downloadPermission, mapCourseSnapshot } from "./mapping";
 import type {
   AuthorizedPlayback,
   AuthorizedResource,
@@ -36,10 +36,23 @@ export function getCourseIdFromLocation(location: Pick<Location, "pathname">): s
   return COURSE_PATH_PATTERN.exec(location.pathname)?.[1] ?? null;
 }
 
-export function readSessionToken(cookieSource: string): string | null {
-  for (const part of cookieSource.split(";")) {
+export function readSessionToken(cookieSource: string, hostname = ""): string | null {
+  const parts = cookieSource.split(";");
+  const tenantKey = "WT-prd-access-token";
+  const key =
+    hostname === "whut.ai-augmented.com" &&
+    parts.some((part) => part.trimStart().startsWith(tenantKey + "="))
+      ? tenantKey
+      : "prd-access-token";
+  for (const part of parts) {
     const [name, ...rest] = part.trim().split("=");
-    if (name?.includes("prd-access-token")) return decodeURIComponent(rest.join("="));
+    if (name === key) {
+      try {
+        return decodeURIComponent(rest.join("=")) || null;
+      } catch {
+        return null;
+      }
+    }
   }
   return null;
 }
@@ -100,12 +113,20 @@ export class XiaoyaApiClient implements CourseAdapter {
   private readonly cookieSource: () => string;
   private readonly now: () => Date;
   private readonly allowedResourceHosts: string[];
-  private courseSiteId: string | null = null;
+  private readonly initialSession: string | null;
+  private readonly lifetime = new AbortController();
+  dispose() {
+    this.lifetime.abort();
+  }
+  sessionChanged() {
+    return this.initialSession !== this.getSessionToken();
+  }
 
   constructor(options: XiaoyaApiClientOptions = {}) {
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis);
     this.location = options.location ?? window.location;
     this.cookieSource = options.cookieSource ?? (() => document.cookie);
+    this.initialSession = this.getSessionToken();
     this.now = options.now ?? (() => new Date());
     this.allowedResourceHosts = options.allowedResourceHosts ?? DEFAULT_HOST_SUFFIXES;
   }
@@ -114,8 +135,11 @@ export class XiaoyaApiClient implements CourseAdapter {
     return getCourseIdFromLocation(this.location);
   }
 
+  getResourceId() {
+    return new URLSearchParams((this.location as Partial<Location>).search ?? "").get("resourceId");
+  }
   private getSessionToken(): string | null {
-    return readSessionToken(this.cookieSource());
+    return readSessionToken(this.cookieSource(), this.location.hostname);
   }
 
   private sameOrigin(path: string): string {
@@ -123,6 +147,8 @@ export class XiaoyaApiClient implements CourseAdapter {
   }
 
   private async requestJson(path: string, init: RequestInit = {}): Promise<ApiEnvelope> {
+    if (this.sessionChanged())
+      throw new XiaoyaApiError("SESSION_CHANGED", "登录已变化，请重新打开课程", 401);
     const headers = new Headers(init.headers);
     headers.set("Accept", "application/json");
     const token = this.getSessionToken();
@@ -131,7 +157,9 @@ export class XiaoyaApiClient implements CourseAdapter {
       ...init,
       headers,
       credentials: "include",
-      signal: init.signal ?? AbortSignal.timeout(20_000),
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.any([this.lifetime.signal, init.signal ?? AbortSignal.timeout(20_000)]),
     });
     if (!response.ok) {
       throw new XiaoyaApiError(
@@ -153,28 +181,31 @@ export class XiaoyaApiClient implements CourseAdapter {
       body: JSON.stringify({ group_id: courseId, role_type: "normal" }),
     });
     if (!visitEnvelope.success) {
-      throw new XiaoyaApiError("VISIT_FAILED", visitEnvelope.message ?? "无法读取课程信息");
+      throw new XiaoyaApiError("VISIT_FAILED", "无法读取课程信息");
     }
     const visit = visitEnvelope.data as XiaoyaVisitData;
-    this.courseSiteId = visit?.site_id ? String(visit.site_id) : null;
+    const courseSiteId = visit?.site_id ? String(visit.site_id) : null;
 
-    let resourceEnvelope = await this.requestJson(
-      `/api/jx-iresource/resource/queryCourseResources?group_id=${encodeURIComponent(courseId)}`,
-    );
-    if (String(resourceEnvelope.code) === "50007" && this.courseSiteId) {
+    const route =
+      this.location.hostname === "whut.ai-augmented.com"
+        ? "queryCourseResources/v2"
+        : "queryCourseResources";
+    const resourcePath =
+      "/api/jx-iresource/resource/" + route + "?group_id=" + encodeURIComponent(courseId);
+    let resourceEnvelope = await this.requestJson(resourcePath);
+    if (String(resourceEnvelope.code) === "50007" && courseSiteId) {
       const access = await this.requestJson(
-        `/api/jx-iresource/group/access/authorization?site_id=${encodeURIComponent(this.courseSiteId)}&role_type=4`,
+        `/api/jx-iresource/group/access/authorization?site_id=${encodeURIComponent(courseSiteId)}&role_type=4`,
       );
       const accessToken = asEnvelope(access).data as { access_group_token?: string } | undefined;
       if (accessToken?.access_group_token) {
-        resourceEnvelope = await this.requestJson(
-          `/api/jx-iresource/resource/queryCourseResources?group_id=${encodeURIComponent(courseId)}`,
-          { headers: { "X-Course-Access": accessToken.access_group_token } },
-        );
+        resourceEnvelope = await this.requestJson(resourcePath, {
+          headers: { "X-Course-Access": accessToken.access_group_token },
+        });
       }
     }
     if (!resourceEnvelope.success) {
-      throw new XiaoyaApiError("RESOURCES_FAILED", resourceEnvelope.message ?? "无法读取课程资源");
+      throw new XiaoyaApiError("RESOURCES_FAILED", "无法读取课程资源");
     }
 
     return mapCourseSnapshot({
@@ -201,7 +232,7 @@ export class XiaoyaApiClient implements CourseAdapter {
         url: authorized.url,
         kind: /\.m3u8(?:$|\?)/i.test(authorized.url) ? "hls" : "mp4",
         expiresAt: authorized.expiresAt,
-        requiresPlatformAuth: resource.url.startsWith(this.location.origin),
+        requiresPlatformAuth: new URL(resource.url).origin === this.location.origin,
         fallbackPlatformUrl,
       };
     }
@@ -260,7 +291,7 @@ export class XiaoyaApiClient implements CourseAdapter {
     const authorized = authorizedResourceFromUrl({
       rawUrl,
       intent: "preview",
-      requiresPlatformAuth: rawUrl.startsWith(this.location.origin),
+      requiresPlatformAuth: new URL(rawUrl).origin === this.location.origin,
       allowedHostSuffixes: this.allowedResourceHosts,
       now: this.now(),
     });
@@ -276,13 +307,20 @@ export class XiaoyaApiClient implements CourseAdapter {
     resource: ResourceRecord,
     intent: ResourceAccessIntent = "preview",
   ): Promise<AuthorizedResource> {
-    if (resource.url) {
+    if (this.sessionChanged()) throw new XiaoyaApiError("SESSION_CHANGED", "登录已变化", 401);
+    if (
+      intent === "download" &&
+      (resource.downloadAllowed === false || (!resource.quoteId && !resource.downloadAllowed))
+    )
+      throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "仅允许预览", 403);
+    if (resource.url && !(intent === "download" && resource.quoteId)) {
       return authorizedResourceFromUrl({
         rawUrl: resource.url,
         intent,
         previewOnly: false,
-        requiresPlatformAuth: resource.url.startsWith(this.location.origin),
-        source: resource.url.startsWith(this.location.origin) ? "platform-file-access" : "direct",
+        requiresPlatformAuth: new URL(resource.url).origin === this.location.origin,
+        source:
+          new URL(resource.url).origin === this.location.origin ? "platform-file-access" : "direct",
         allowedHostSuffixes: this.allowedResourceHosts,
         now: this.now(),
       });
@@ -307,6 +345,8 @@ export class XiaoyaApiClient implements CourseAdapter {
         }
       | undefined;
 
+    if (envelope.success === false || (!data?.url && !data?.file_access_id))
+      throw new ResourceAccessError("NO_RESOURCE_URL", "平台未提供资源地址", 404);
     let rawUrl = data?.url;
     if (!rawUrl) {
       const accessId = data?.file_access_id ?? resource.quoteId;
@@ -317,22 +357,24 @@ export class XiaoyaApiClient implements CourseAdapter {
     if (data?.is_encryption && data.is_encryption !== "0" && data.is_encryption !== 0) {
       rawUrl = decryptXiaoyaFileUrl(rawUrl);
     }
-    const previewOnly = Boolean(
-      data?.preview_only ||
-      data?.is_preview ||
-      data?.can_download === false ||
-      data?.download_permission === false,
-    );
+    const permission = downloadPermission(data);
+    const previewOnly =
+      permission === false ||
+      (intent === "download" && permission !== true && resource.downloadAllowed !== true);
     const authorized = authorizedResourceFromUrl({
       rawUrl,
       intent,
       previewOnly,
-      requiresPlatformAuth: rawUrl.startsWith(this.location.origin),
-      source: rawUrl.startsWith(this.location.origin) ? "platform-file-access" : undefined,
+      requiresPlatformAuth: new URL(rawUrl).origin === this.location.origin,
+      source: new URL(rawUrl).origin === this.location.origin ? "platform-file-access" : undefined,
       allowedHostSuffixes: this.allowedResourceHosts,
       now: this.now(),
     });
-    if (data?.expires_at) authorized.expiresAt = data.expires_at;
+    if (data?.expires_at) {
+      authorized.expiresAt = data.expires_at;
+      if (Date.parse(data.expires_at) <= this.now().getTime())
+        throw new ResourceAccessError("EXPIRED_LINK", "授权已过期");
+    }
     return authorized;
   }
 
@@ -354,7 +396,9 @@ export class XiaoyaApiClient implements CourseAdapter {
     const authorized = await this.resolveAuthorizedResource(resource, "preview");
     return fetchAuthorizedResourceBytes(authorized, {
       fetchImpl: this.fetchImpl,
-      signal: options.signal,
+      signal: options.signal
+        ? AbortSignal.any([options.signal, this.lifetime.signal])
+        : this.lifetime.signal,
       range: options.range,
       maxBytes: options.maxBytes,
       allowedHostSuffixes: this.allowedResourceHosts,

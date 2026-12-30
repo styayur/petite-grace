@@ -40,7 +40,7 @@ export const DEFAULT_RESOURCE_HOST_SUFFIXES = [
 ];
 
 const DEFAULT_MAX_BYTES = 256 * 1024 * 1024;
-const MAX_REDIRECTS = 4;
+
 const URL_EXPIRY_PARAMS = ["Expires", "expires", "x-oss-expires", "X-OSS-Expires"];
 
 export interface GmRequestDetails {
@@ -190,14 +190,14 @@ export function authorizedResourceFromUrl(input: {
   allowedHostSuffixes?: string[];
   now?: Date;
 }): AuthorizedResource {
-  if (input.intent === "download" && input.previewOnly) {
-    throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "该资源仅允许预览，不提供下载权限");
-  }
   const validated = validateResourceDestination(
     input.rawUrl,
     input.allowedHostSuffixes ?? DEFAULT_RESOURCE_HOST_SUFFIXES,
     input.now,
   );
+  if (input.intent === "download" && input.previewOnly) {
+    throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "该资源仅允许预览，不提供下载权限");
+  }
   const source = input.source ?? (validated.signed ? "signed-cdn" : "direct");
   return {
     url: validated.url,
@@ -280,31 +280,35 @@ export async function fetchAuthorizedResourceBytes(
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
   const headers: Record<string, string> = {};
   if (options.range) headers.Range = `bytes=${options.range.start}-${options.range.end}`;
-  if (authorized.requiresPlatformAuth && options.sessionToken) {
+  validateResourceDestination(authorized.url, options.allowedHostSuffixes);
+  const local =
+    authorized.requiresPlatformAuth && new URL(authorized.url).origin === options.platformOrigin;
+  if (local && options.sessionToken) {
     headers.Authorization = `Bearer ${options.sessionToken}`;
   }
-  const signal = options.signal ?? AbortSignal.timeout(options.timeoutMs ?? 120_000);
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? 120000);
+  const signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
+  signal.throwIfAborted();
 
-  let currentUrl = authorized.url;
+  const currentUrl = authorized.url;
   let response: Response | null = null;
-  for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
+  {
     try {
       response = await fetchImpl(currentUrl, {
         method: "GET",
         headers,
-        credentials:
-          authorized.requiresPlatformAuth && currentUrl.startsWith(options.platformOrigin ?? "\0")
-            ? "include"
-            : "omit",
-        redirect: "follow",
+        credentials: local ? "include" : "omit",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
         signal,
       });
     } catch (reason) {
+      signal.throwIfAborted();
       if (reason instanceof DOMException && reason.name === "AbortError") throw reason;
       if (authorized.requiresPlatformAuth) {
         throw new ResourceAccessError("CORS_BLOCKED", "平台文件访问请求失败");
       }
-      if (gmRequest) {
+      if (gmRequest && authorized.intent === "preview") {
         try {
           const gmResult = await gmRequest({
             method: "GET",
@@ -330,15 +334,7 @@ export async function fetchAuthorizedResourceBytes(
       throw new ResourceAccessError("CORS_BLOCKED", "受权资源被浏览器 CORS 阻止");
     }
 
-    if (response.url) {
-      try {
-        validateResourceDestination(response.url, options.allowedHostSuffixes);
-      } catch (reason) {
-        if (reason instanceof ResourceAccessError) throw reason;
-      }
-      currentUrl = response.url;
-    }
-    break;
+    if (response.url) validateResourceDestination(response.url, options.allowedHostSuffixes);
   }
 
   if (!response) throw new ResourceAccessError("CORS_BLOCKED", "资源请求未返回响应");
@@ -359,6 +355,8 @@ export async function fetchAuthorizedResourceBytes(
       }
       chunks.push(value);
     }
+    if (length && !response.headers.has("content-encoding") && length !== loaded)
+      throw new ResourceAccessError("RESOURCE_HTTP_ERROR", "文件传输不完整");
     const output = new Uint8Array(loaded);
     let offset = 0;
     for (const chunk of chunks) {

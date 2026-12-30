@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.0] · Archivum
+
+- Create checked ZIP volumes in native order. Stream original files to a selected directory and keep opt-in course snapshots and per-volume checkpoints.
+
 ## [0.6.0] · Silhouette
 
 - Keep the native course quiet until Alt+G opens commands or Alt+Shift+G opens the workspace. Restore focus when dismissed and clear the workspace on route changes.

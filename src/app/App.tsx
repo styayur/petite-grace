@@ -17,7 +17,9 @@ import {
   type CourseSortMode,
 } from "../platform/xiaoya/ordering";
 import { ResourceViewer } from "../reader/ResourceViewer";
-import { saveBlob, DownloadQueue, type DownloadTask } from "../downloads/queue";
+import { Library } from "../library/Library";
+import { ArchivePanel } from "../archives/ArchivePanel";
+import { saveBlob } from "../downloads/queue";
 import {
   annotationRepository,
   reviewRepository,
@@ -34,7 +36,7 @@ import {
   ReviewIcon,
   SunIcon,
 } from "../ui/icons";
-import { formatBytes } from "../ui/format";
+
 import { AiSettingsModal } from "../ai/AiSettingsModal";
 import type { ProviderConfig } from "../ai/types";
 import { loadProviderConfigs, saveProviderConfigs } from "../ai/config-store";
@@ -76,7 +78,8 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(() => window.innerWidth > 900);
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [tasks, setTasks] = useState<DownloadTask[]>([]);
+  const [library, setLibrary] = useState(initialAction === "library");
+  const [archive, setArchive] = useState<string | null>(initialAction === "archive" ? "" : null);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
   const [focusAnnotationId, setFocusAnnotationId] = useState<string | null>(null);
@@ -103,23 +106,6 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     () => orderedCourse?.resources.find((resource) => resource.id === selectedResourceId) ?? null,
     [orderedCourse, selectedResourceId],
   );
-
-  const downloadQueue = useMemo(
-    () =>
-      new DownloadQueue({
-        concurrency: 2,
-        onCompleted: (task, blob) => saveBlob(blob, task.name),
-      }),
-    [],
-  );
-
-  useEffect(() => {
-    const off = downloadQueue.subscribe(setTasks);
-    return () => {
-      off();
-      for (const t of downloadQueue.list()) downloadQueue.cancel(t.id);
-    };
-  }, [downloadQueue]);
 
   useEffect(() => {
     void settingsRepository.get("theme", "light").then((value) => {
@@ -446,7 +432,9 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
       const target = event.composedPath()[0] as HTMLElement | null;
       if (event.key === "Escape") {
         event.preventDefault();
-        if (showReaderPreferences) setShowReaderPreferences(false);
+        if (library) setLibrary(false);
+        else if (archive !== null) setArchive(null);
+        else if (showReaderPreferences) setShowReaderPreferences(false);
         else if (showAiSettings) setShowAiSettings(false);
         else if (reviewOpen) setReviewOpen(false);
         else onClose?.();
@@ -467,6 +455,8 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     scope.addEventListener("keydown", handler as EventListener);
     return () => scope.removeEventListener("keydown", handler as EventListener);
   }, [
+    library,
+    archive,
     showReaderPreferences,
     showAiSettings,
     reviewOpen,
@@ -488,20 +478,7 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     setActiveChapterId(resource.chapterId);
   };
 
-  const downloadResource = async (resource: ResourceRecord) => {
-    try {
-      setNotice({ message: `正在准备 ${resource.title}`, tone: "info" });
-      const url = await adapter.resolveResourceUrl(resource);
-      downloadQueue.add({ name: resource.title, url });
-      setNotice(null);
-    } catch (reason) {
-      setNotice({
-        message: reason instanceof Error ? reason.message : "下载地址获取失败",
-        tone: "error",
-      });
-    }
-  };
-
+  const downloadResource = (resource: ResourceRecord) => setArchive(resource.id);
   const toggleFocusMode = () => {
     if (focusMode) {
       setLeftOpen(focusModePanels.left);
@@ -526,11 +503,6 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  const activeDownloads = tasks.filter(
-    (task) => task.status === "running" || task.status === "queued",
-  );
-  const failedDownloads = tasks.filter((task) => task.status === "failed");
-
   return (
     <div
       ref={shell}
@@ -553,6 +525,14 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
         </span>
         <span class="pg-spacer" />
         <div class="pg-toolbar">
+          <button class="pg-button" onClick={() => setLibrary(true)}>
+            资料库
+          </button>
+          {course && (
+            <button class="pg-button" onClick={() => setArchive("")}>
+              课程归档
+            </button>
+          )}
           <button
             class={`pg-icon-button${leftOpen ? " selected" : ""}`}
             type="button"
@@ -739,55 +719,9 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
                 </div>
                 <div class="pg-info-row">
                   <dt>加载来源</dt>
-                  <dd>{course?.source === "live" ? "当前登录会话" : "本地缓存 / fixture"}</dd>
+                  <dd>{course?.source === "live" ? "当前登录会话" : "本地示例课程"}</dd>
                 </div>
               </dl>
-            </div>
-            <div>
-              <h3>下载队列</h3>
-              {tasks.length === 0 ? (
-                <p style={{ color: "var(--pg-text-tertiary)", fontSize: "12px" }}>暂无下载任务</p>
-              ) : (
-                <div style={{ display: "grid", gap: "8px" }}>
-                  {tasks.slice(-5).map((task) => {
-                    const ratio = task.total ? Math.round((task.loaded / task.total) * 100) : null;
-                    return (
-                      <div key={task.id}>
-                        <div style={{ fontSize: "12px", display: "flex", gap: "8px" }}>
-                          <span
-                            style={{
-                              flex: 1,
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {task.name}
-                          </span>
-                          <span style={{ color: "var(--pg-text-tertiary)" }}>
-                            {task.status === "completed"
-                              ? formatBytes(task.loaded)
-                              : ratio != null
-                                ? `${ratio}%`
-                                : task.status}
-                          </span>
-                        </div>
-                        <div class="pg-progress" style={{ marginTop: "4px" }}>
-                          <span
-                            style={{ width: `${ratio ?? (task.status === "running" ? 20 : 0)}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              {activeDownloads.length ? (
-                <p class="pg-badge">{activeDownloads.length} 个任务进行中</p>
-              ) : null}
-              {failedDownloads.length ? (
-                <p class="pg-badge">{failedDownloads.length} 个任务失败</p>
-              ) : null}
             </div>
             <AnnotationPanel
               annotations={annotations}
@@ -799,13 +733,33 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
               onExport={exportAnnotations}
               onImportFile={importAnnotationsFile}
             />
-            <div style={{ marginTop: "auto", color: "var(--pg-text-tertiary)", fontSize: "11px" }}>
-              本地优先 · 不上传课程内容 · 不保存登录 Token
-            </div>
           </aside>
         ) : null}
       </div>
 
+      {library && (
+        <Library
+          courseId={course?.courseId}
+          close={() => setLibrary(false)}
+          open={(id) => {
+            const item = course?.resources.find((r) => r.id === id);
+            if (item) {
+              selectResource(item);
+              setLibrary(false);
+            } else setNotice({ message: "本次未找到该资源，请刷新目录", tone: "error" });
+          }}
+        />
+      )}
+      {archive !== null && orderedCourse && (
+        <ArchivePanel
+          adapter={adapter}
+          course={orderedCourse}
+          only={archive}
+          current={activeChapterId}
+          close={() => setArchive(null)}
+          refresh={async () => setCourse(await adapter.loadCourse(orderedCourse.courseId))}
+        />
+      )}
       {reviewOpen ? (
         <ReviewWorkspace
           onClose={() => {

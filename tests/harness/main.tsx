@@ -30,6 +30,10 @@ class FixtureAdapter implements CourseAdapter {
       fallbackPlatformUrl: `https://course.ai-augmented.com/fixture/${resource.id}`,
     };
   }
+  async openDownload(resource: ResourceRecord, signal: AbortSignal) {
+    signal.throwIfAborted();
+    return new Response(await this.fetchResourceBytes(resource));
+  }
   async fetchResourceBytes(resource: ResourceRecord): Promise<ArrayBuffer> {
     if (resource.kind === "pdf") return createMinimalPdf(30);
     if (resource.kind === "presentation") return createMinimalPptx();

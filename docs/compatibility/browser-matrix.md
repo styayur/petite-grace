@@ -24,6 +24,8 @@ The Foundation build ran on one authorized course via direct script injection. T
 
 Silhouette also passed live keyboard launch, palette search, quiet initial loading and workspace closure.
 
+Archivum passed a single-file live ZIP transfer, including cancellation, page reload, explicit recovery and checksum verification. Large transfer limits were tested with synthetic data only.
+
 ## Not tested
 
 - Installation and update through a userscript manager

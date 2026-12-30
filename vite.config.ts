@@ -52,6 +52,7 @@ const userscriptHeaderPlugin = {
 };
 
 export default defineConfig({
+  server: { watch: { ignored: ["**/test-results/**", "**/artifacts/**", "**/dist/**"] } },
   plugins: [userscriptHeaderPlugin],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),

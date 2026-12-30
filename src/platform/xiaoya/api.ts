@@ -385,6 +385,20 @@ export class XiaoyaApiClient implements CourseAdapter {
     return (await this.resolveAuthorizedResource(resource, intent)).url;
   }
 
+  async openDownload(resource: ResourceRecord, signal: AbortSignal) {
+    signal.throwIfAborted();
+    const file = await this.resolveAuthorizedResource(resource, "download");
+    if (this.sessionChanged()) throw new XiaoyaApiError("SESSION_CHANGED", "登录已变化", 401);
+    const local = new URL(file.url).origin === this.location.origin;
+    const token = local ? this.getSessionToken() : null;
+    return this.fetchImpl(file.url, {
+      signal: AbortSignal.any([signal, this.lifetime.signal, AbortSignal.timeout(120000)]),
+      credentials: local ? "include" : "omit",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+      headers: token ? { Authorization: "Bearer " + token } : {},
+    });
+  }
   async fetchResourceBytes(
     resource: ResourceRecord,
     options: {

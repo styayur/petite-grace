@@ -1,0 +1,75 @@
+{
+  "version": "0.7.0",
+  "realPlatform": "verified",
+  "evidence": {
+    "sourceCommit": "40a24e7d39e26ed453e5202d0b70017e61d09e50",
+    "productFingerprint": "4cf8c60a89c018aa136c9ceadd4304de5cab662079208d80c47d3a5a9c9aec23",
+    "method": "Authorized live course. Userscript bundle loaded by browser automation. No claim of manager-specific acceptance.",
+    "live": [
+      {
+        "runtime": "userscript",
+        "check": "course",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The full native top-level sequence matched and the resource list was populated."
+      },
+      {
+        "runtime": "userscript",
+        "check": "reading",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The PDF opened with the previously saved layout and zoom. Text and highlights rendered."
+      },
+      {
+        "runtime": "userscript",
+        "check": "annotations",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The existing note was visible. A local export, removal and re-import restored the note."
+      },
+      {
+        "runtime": "userscript",
+        "check": "permissions",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Checked generated paths and availability. Selected one PDF with the native downloadable status. No preview-only resource was submitted."
+      },
+      {
+        "runtime": "userscript",
+        "check": "navigation",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Closed the workspace, entered a folder and returned to one launcher."
+      },
+      {
+        "runtime": "userscript",
+        "check": "palette",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial page and command palette made no course requests. Alt+G, focused search, Enter, Escape and Alt+Shift+G worked."
+      },
+      {
+        "runtime": "userscript",
+        "check": "archive",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial format was ZIP. After indexing and reopening the same course the added filter was empty. The one-file ZIP matched the intended folder and PDF. Independent SHA-256 matched both lists, with no failed entries or signed links."
+      },
+      {
+        "runtime": "userscript",
+        "check": "resume",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Cancelled a single-item task, reopened the course, verified the checkpoint and manually resumed. The browser delivered exactly one ZIP containing the requested PDF."
+      }
+    ]
+  }
+}

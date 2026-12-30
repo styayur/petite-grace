@@ -207,6 +207,7 @@ export function CourseSidebar(props: CourseSidebarProps) {
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(course.rootChapterIds.slice(0, 2)),
   );
+  const [limit, setLimit] = useState(100);
   const [query, setQuery] = useState("");
   const [resourceScope, setResourceScope] = useState<"chapter" | "all">("chapter");
   const [split, setSplit] = useState(52);
@@ -219,12 +220,16 @@ export function CourseSidebar(props: CourseSidebarProps) {
     });
   }, [course.courseId, course.rootChapterIds]);
 
+  useEffect(() => setLimit(100), [query, resourceScope, activeChapterId]);
   const visibleResources = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return course.resources
       .filter(
         (resource) =>
-          resourceScope === "all" || !activeChapterId || resource.chapterId === activeChapterId,
+          !!normalized ||
+          resourceScope === "all" ||
+          !activeChapterId ||
+          resource.chapterId === activeChapterId,
       )
       .filter((resource) => !normalized || resource.title.toLowerCase().includes(normalized))
       .sort((a, b) => a.displayOrder - b.displayOrder || a.sourceIndex - b.sourceIndex);
@@ -351,7 +356,7 @@ export function CourseSidebar(props: CourseSidebarProps) {
           </select>
         </div>
         <div class="pg-resource-list" role="tree" aria-label="课程资源列表">
-          {visibleResources.map((resource) => (
+          {visibleResources.slice(0, limit).map((resource) => (
             <ResourceRow
               key={resource.id}
               resource={resource}
@@ -360,6 +365,11 @@ export function CourseSidebar(props: CourseSidebarProps) {
               onDownload={() => void onDownload(resource)}
             />
           ))}
+          {visibleResources.length > limit && (
+            <button class="pg-button" onClick={() => setLimit(limit + 100)}>
+              再显示 100 项
+            </button>
+          )}
           {visibleResources.length === 0 ? (
             <div class="pg-empty" style={{ padding: "24px 12px" }}>
               当前范围没有资源

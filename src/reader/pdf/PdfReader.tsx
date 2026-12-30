@@ -252,13 +252,13 @@ export function PdfReader({
     const element = scrollRef.current;
     if (!element) return;
     const observer = new ResizeObserver((entries) => {
-      const next = entries[0]?.contentRect.width;
+      const next = entries[0]?.target.clientWidth;
       if (next) setContainerWidth(next);
     });
     observer.observe(element);
     setContainerWidth(element.clientWidth);
     return () => observer.disconnect();
-  }, []);
+  }, [loading]);
 
   useEffect(() => {
     let cancelled = false;
@@ -634,9 +634,6 @@ export function PdfReader({
             <SearchIcon />
           </button>
         </div>
-        <button class="pg-button" type="button" onClick={() => void onDownload(resource)}>
-          <DownloadIcon /> 下载
-        </button>
       </div>
       {selectionDraft ? (
         <div

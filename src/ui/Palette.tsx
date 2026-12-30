@@ -1,6 +1,6 @@
 import { useState, useLayoutEffect, useRef } from "preact/hooks";
 import { validKey } from "../runtime/keys";
-export type Action = "workspace" | "search" | "review" | "settings";
+export type Action = "library" | "archive" | "workspace" | "search" | "review" | "settings";
 export function Palette({
   course,
   launch,
@@ -26,9 +26,14 @@ export function Palette({
   if (course)
     commands.push(
       ["workspace", "打开学习工作区", "课程目录 · 阅读与笔记"],
+      ["archive", "下载与归档", "全课程 · 章节 · 增量"],
       ["search", "搜索当前课程", "章节与资源"],
     );
-  commands.push(["review", "复习卡片", "本机记录"], ["settings", "快捷键与帮助", "设置"]);
+  commands.push(
+    ["library", "本地资料库", "收藏 · 下载记录"],
+    ["review", "复习卡片", "本机记录"],
+    ["settings", "快捷键与帮助", "设置"],
+  );
   const items = commands.filter((c) =>
     c.join(" ").toLowerCase().includes(query.toLowerCase().trim()),
   );

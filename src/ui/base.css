@@ -1920,3 +1920,132 @@ dialog::backdrop {
     animation: none !important;
   }
 }
+
+.pg-archive {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(920px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  background: var(--pg-bg-raised);
+  color: var(--pg-text);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: var(--pg-shadow-lg);
+}
+.pg-archive header,
+.pg-archive fieldset,
+.pg-archive footer,
+.pg-files > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.pg-archive h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.pg-archive header span,
+.pg-files label {
+  flex: 1;
+  min-width: 100px;
+  overflow-wrap: anywhere;
+}
+.pg-archive button:not(.pg-button-primary),
+.pg-archive input:not([type="checkbox"]),
+.pg-archive select {
+  padding: 6px 10px;
+  background: var(--pg-bg);
+  border: 1px solid var(--pg-border);
+  border-radius: 6px;
+  max-width: 210px;
+}
+.pg-archive button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pg-archive button:not(:disabled):hover {
+  border-color: var(--pg-accent);
+}
+.pg-archive footer {
+  justify-content: flex-end;
+}
+.pg-files {
+  overflow: auto;
+  min-height: 100px;
+  max-height: 42vh;
+}
+.pg-files > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--pg-border);
+}
+.pg-files input {
+  margin-right: 12px;
+  accent-color: var(--pg-accent);
+}
+.pg-archive summary {
+  cursor: pointer;
+  color: var(--pg-accent);
+}
+.pg-archive small,
+.pg-archive fieldset span {
+  color: var(--pg-text-secondary);
+}
+.pg-transfer {
+  padding: 12px;
+  background: var(--pg-accent-soft);
+  overflow-wrap: anywhere;
+}
+
+.pg-main,
+.pg-pdf-reader {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pg-main-toolbar,
+.pg-reader-toolbar,
+.pg-reader-surface,
+.pg-pdf-scroll {
+  min-width: 0;
+}
+.pg-archive fieldset > input:not([type="checkbox"]) {
+  max-width: 160px;
+}
+.pg-archive fieldset > select {
+  max-width: 160px;
+}
+.pg-shell {
+  font: 14px/1.5 var(--pg-font-family);
+}
+.pg-files > div > small {
+  min-width: 66px;
+}
+.pg-archive fieldset {
+  font-size: 13px;
+}
+.pg-archive > div:not(.pg-files) {
+  word-spacing: 2px;
+}
+.pg-modal-backdrop {
+  backdrop-filter: none;
+}
+
+.pg-pdf-scroll {
+  position: relative;
+  grid-row: 3;
+}
+.pg-shell:focus {
+  outline: none;
+}
+
+.pg-inspector {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pg-inspector > * {
+  flex-shrink: 0;
+}

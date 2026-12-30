@@ -1,0 +1,29 @@
+name: Dispatch Assurance 0.8.1 once
+on:
+  push:
+    branches: [release/dispatch-assurance-081]
+    paths: [.github/workflows/dispatch-assurance-081.yml]
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    if: github.repository == 'styayur/petite-grace' && github.ref == 'refs/heads/release/dispatch-assurance-081'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Tag reviewed main commit and invoke the repository release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: styayur/petite-grace
+          TARGET: 0c78852f3b551ab057ffb2a45e0e8a91d7cbaeae
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/styayur/petite-grace/commits/main --jq .sha)" = "$TARGET"
+          test "$(gh api repos/styayur/petite-grace/git/commits/$TARGET --jq .tree.sha)" = "3eaa63c010be517852af34d02ed2e4e97766a6fa"
+          test "$(gh api repos/styayur/petite-grace/pulls/40 --jq .merge_commit_sha)" = "$TARGET"
+          gh api --method POST repos/styayur/petite-grace/git/refs -f ref=refs/tags/v0.8.1 -f sha="$TARGET" --silent
+          gh workflow run release.yml --ref v0.8.1 -f tag=v0.8.1

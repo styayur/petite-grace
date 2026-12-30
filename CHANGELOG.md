@@ -2,6 +2,8 @@
 
 ## [0.8.0] · Duplex
 
+- Preserve explicit PDF and slide destinations across reloads, including the right page of a spread.
+
 - Ship the shared workspace in a Chrome MV3 package and userscript, with runtime coordination, local backup and restore, and timestamped video notes.
 
 ## [0.7.0] · Archivum

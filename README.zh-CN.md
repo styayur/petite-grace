@@ -4,7 +4,9 @@
 
 [下载 v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [English](README.md)
 
-**候选版。** 真实小雅平台验收仍为 `NOT_VERIFIED`。
+公开候选版为 0.5.0-rc.3。本分支正在开发 Foundation，尚未完成真实小雅验收。开发版关闭自动更新。
+
+[架构设计](docs/architecture/0007-foundation.md) · [更新日志](CHANGELOG.md)
 
 ![课程阅读工作区](docs/assets/screenshots/workspace.png)
 
@@ -32,7 +34,7 @@
 ## 开发
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run test
 npm run test:e2e

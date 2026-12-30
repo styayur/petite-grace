@@ -4,7 +4,9 @@ Read course files, watch lectures and turn highlights into review cards on Xiaoy
 
 [Download v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [简体中文](README.zh-CN.md)
 
-**Release candidate.** Live Xiaoya acceptance remains `NOT_VERIFIED`. Check the [browser matrix](docs/compatibility/browser-matrix.md) before use.
+The published candidate is 0.5.0-rc.3. This branch develops Foundation. Live Xiaoya acceptance is pending. Development builds disable automatic updates.
+
+[Architecture](docs/architecture/0007-foundation.md) · [Changelog](CHANGELOG.md)
 
 ![Course workspace](docs/assets/screenshots/workspace.png)
 
@@ -25,7 +27,7 @@ External AI assistance requires explicit opt-in and your own provider key. Only 
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run test
 npm run test:e2e

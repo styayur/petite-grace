@@ -2,9 +2,9 @@
 
 ## 0.5.0-rc.4 · Foundation (unreleased)
 
-- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit.
+- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit. Require explicit permission for downloads and versioned live evidence for stable builds.
 
-All notable changes are recorded here. The project follows semantic versioning for release tags.
+All notable changes are recorded here. Release versions follow ZeroVer.
 
 ## [0.5.0-rc.3] - 2026-12-03
 

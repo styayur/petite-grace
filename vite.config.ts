@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { licenseTexts } from "./scripts/notices";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import pkg from "./package.json";
@@ -38,37 +38,38 @@ const userscriptHeaderPlugin = {
   generateBundle(_options: unknown, bundle: Record<string, { type: string; code?: string }>) {
     const chunk = bundle["petite-grace.user.js"];
     if (chunk?.type === "chunk" && typeof chunk.code === "string") {
-      const notices = ["LICENSE", "LICENSES/MIT.txt", "LICENSING.md", "THIRD_PARTY_NOTICES.md"];
-      for (const name of Object.keys(pkg.dependencies)) {
-        const dir = "node_modules/" + name;
-        const file = readdirSync(dir).find((f) => /^licen[cs]e(\.(txt|md))?$/i.test(f));
-        if (!file) throw new Error("Missing license for " + name);
-        notices.push(dir + "/" + file);
-      }
-      const text = notices.map((file) => file + "\n" + readFileSync(file, "utf8")).join("\n\n");
+      const text = licenseTexts(pkg);
       chunk.code = `${userscriptHeader}\n${chunk.code}\n/*!\n${text.replaceAll("*/", "* /")}\n*/\n`;
     }
   },
 };
 
-export default defineConfig({
-  server: { watch: { ignored: ["**/test-results/**", "**/artifacts/**", "**/dist/**"] } },
-  plugins: [userscriptHeaderPlugin],
-  define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
-  },
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    target: "chrome120",
-    sourcemap: true,
-    rollupOptions: {
-      input: fileURLToPath(new URL("./src/entrypoints/xiaoya.user.tsx", import.meta.url)),
-      output: {
-        entryFileNames: "petite-grace.user.js",
-        format: "iife",
-        inlineDynamicImports: true,
+export default defineConfig(({ mode }) => {
+  const extension = mode === "extension";
+  return {
+    server: { watch: { ignored: ["**/test-results/**", "**/artifacts/**", "**/dist/**"] } },
+    plugins: extension ? [] : [userscriptHeaderPlugin],
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
+    build: {
+      outDir: extension ? "dist/chrome" : "dist",
+      emptyOutDir: extension,
+      target: "chrome120",
+      sourcemap: !extension,
+      rollupOptions: {
+        input: fileURLToPath(
+          new URL(
+            extension ? "./src/entrypoints/extension.ts" : "./src/entrypoints/xiaoya.user.tsx",
+            import.meta.url,
+          ),
+        ),
+        output: {
+          entryFileNames: extension ? "content.js" : "petite-grace.user.js",
+          format: "iife",
+          inlineDynamicImports: true,
+        },
       },
     },
-  },
+  };
 });

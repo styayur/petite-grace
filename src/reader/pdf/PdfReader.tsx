@@ -1,3 +1,5 @@
+import { useReadingProgress } from "../progress";
+import { Bookmarks } from "../Bookmarks";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { Annotation } from "../../annotations/types";
@@ -6,7 +8,7 @@ import {
   createAnnotation,
   reanchorAnnotations,
 } from "../../annotations/service";
-import type { CourseAdapter, ResourceRecord } from "../../platform/xiaoya/types";
+import type { CourseAdapter, ResourceRecord } from "../../course/types";
 import { readingRepository } from "../../storage/repositories";
 import type { PdfLayout, ReadingState, ZoomMode } from "../types";
 import { loadPdfJs, releasePdfJsWorker } from "./pdfjs";
@@ -218,8 +220,6 @@ export function PdfReader({
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [restored, setRestored] = useState(false);
-  const saveTimerRef = useRef<number | null>(null);
-  const suppressScrollTrackingUntilRef = useRef(0);
   const reanchoredIdsRef = useRef(new Set<string>());
   const [selectionDraft, setSelectionDraft] = useState<{
     page: number;
@@ -292,7 +292,6 @@ export function PdfReader({
         const viewport = firstPage.getViewport({ scale: 1 });
         setAspect(viewport.width / viewport.height);
         if (saved) {
-          suppressScrollTrackingUntilRef.current = Date.now() + 2000;
           setLayout(saved.layout);
           setZoomMode(saved.zoomMode);
           setCustomScale(saved.scale);
@@ -330,49 +329,19 @@ export function PdfReader({
     void readingRepository.put(state).catch(() => undefined);
   };
 
-  useEffect(() => {
-    if (!restored || !pdfDocument || !scrollRef.current) return;
-    const restore = () => {
-      const target = scrollRef.current?.querySelector<HTMLElement>(`[data-page="${currentPage}"]`);
-      if (target && scrollRef.current)
-        scrollRef.current.scrollTop = Math.max(0, target.offsetTop - 12);
-    };
-    const frame = requestAnimationFrame(restore);
-    return () => cancelAnimationFrame(frame);
-  }, [restored, pdfDocument]);
-
-  useEffect(() => {
-    if (!restored || !pdfDocument) return;
-    saveState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, zoomMode, scale, pdfDocument, restored]);
-
-  const handleScroll = () => {
-    const root = scrollRef.current;
-    if (!root || !pdfDocument || !restored || Date.now() < suppressScrollTrackingUntilRef.current)
-      return;
-    const pages = Array.from(root.querySelectorAll<HTMLElement>(".pg-pdf-page"));
-    let page = 1;
-    let best = Number.POSITIVE_INFINITY;
-    for (const element of pages) {
-      const delta = Math.abs(element.offsetTop - root.scrollTop);
-      if (delta < best) {
-        best = delta;
-        page = Number(element.dataset.page ?? 1);
-      }
-    }
-    if (page !== currentPage) setCurrentPage(page);
-    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => saveState({ page }), 450);
-  };
-
+  const { handleScroll, jump } = useReadingProgress(
+    scrollRef,
+    "page",
+    restored && !!pdfDocument,
+    layout,
+    scale,
+    currentPage,
+    setCurrentPage,
+    saveState,
+  );
   const jumpToPage = (page: number) => {
     if (!pdfDocument || !scrollRef.current) return;
-    const target = clamp(Math.round(page), 1, pdfDocument.numPages);
-    setCurrentPage(target);
-    const element = scrollRef.current.querySelector<HTMLElement>(`[data-page="${target}"]`);
-    if (element)
-      scrollRef.current.scrollTo({ top: Math.max(0, element.offsetTop - 12), behavior: "smooth" });
+    jump(clamp(Math.round(page), 1, pdfDocument.numPages));
   };
 
   const runSearch = async () => {
@@ -537,6 +506,11 @@ export function PdfReader({
   return (
     <div class="pg-pdf-reader">
       <div class="pg-reader-toolbar" role="toolbar" aria-label="PDF 阅读工具栏">
+        <Bookmarks
+          id={resource.courseId + ":" + resource.id}
+          position={() => currentPage}
+          jump={jumpToPage}
+        />
         <button
           class="pg-button"
           type="button"

@@ -1,10 +1,6 @@
 import { render } from "preact";
 import { App } from "../../src/app/App";
-import type {
-  CourseAdapter,
-  CourseSnapshot,
-  ResourceRecord,
-} from "../../src/platform/xiaoya/types";
+import type { CourseAdapter, CourseSnapshot, ResourceRecord } from "../../src/course/types";
 import { courseFixture, orderingCourseFixture } from "../fixtures/course";
 import { createMinimalPdf } from "../fixtures/pdf";
 import { createMinimalPptx } from "../fixtures/pptx";

@@ -1,49 +1,36 @@
 # Petite Grace
 
-Read course files, watch lectures and turn highlights into review cards on Xiaoya (`*.ai-augmented.com`). The userscript works with resources you already have permission to access.
+Read Xiaoya course files, annotate PDFs and organize authorized downloads on your device.
 
-[Install 0.7.0](https://github.com/styayur/petite-grace/releases/download/v0.7.0/petite-grace.user.js) · [Release notes](docs/releases/v0.7.0.md) · [简体中文](README.zh-CN.md)
+[Duplex v0.8.0](https://github.com/styayur/petite-grace/releases/tag/v0.8.0) · [简体中文](README.zh-CN.md) · [Changes](CHANGELOG.md)
 
-Archivum passed live checks in one course using script injection in Chrome for Testing. Manager installation and upgrades still need separate verification. Automatic updates follow GitHub’s latest stable release.
+Petite Grace stays hidden until you open it. Screenshots use a synthetic course.
 
-[Architecture](docs/architecture/0007-foundation.md) · [Changelog](CHANGELOG.md)
+## Install and open
 
-![Course workspace](docs/assets/screenshots/workspace.png)
+Choose either package and check the downloaded file against [SHA-256 checksums](https://github.com/styayur/petite-grace/releases/download/v0.8.0/SHA256SUMS.txt).
 
-## Get started
+- Open the [userscript](https://github.com/styayur/petite-grace/releases/download/v0.8.0/petite-grace.user.js) with a script manager. Back up records before upgrading. The stable update URLs follow GitHub Latest.
+- Extract [Chrome ZIP](https://github.com/styayur/petite-grace/releases/download/v0.8.0/petite-grace-v0.8.0-chrome.zip). In `chrome://extensions` enable developer mode and load the directory containing manifest.json. Replace files in place and reload for upgrades. The equivalent Edge page is `edge://extensions`. Edge remains unverified.
+- Refresh your course tab. **Alt + G** opens commands. **Alt + Shift + G** opens the workspace. Use the toolbar icon or script menu if a shortcut conflicts. Rebind the letter in help. With both installed, the extension takes priority. Close the active workspace before switching. Input fields and IME composition are protected.
+- Navigate with arrows, Enter and Esc. F toggles focus mode and R opens review. Before uninstalling, export your records and optionally clear local data in the library. Remove the script or extension and reload the page.
 
-1. Install Tampermonkey, ScriptCat or a compatible Chromium userscript manager.
-2. Install `petite-grace.user.js` from the release above.
-3. Sign in to Xiaoya, open a course and press Alt+G for commands or Alt+Shift+G for the workspace. Escape closes the panel. Use the script manager menu to change a conflicting shortcut.
+![Workspace](docs/assets/screenshots/workspace.png)
 
-Search PDFs, resume MP4/HLS playback or preview basic PPTX layouts. Animations, SmartArt, complex charts, equations and substituted fonts may render differently. Add notes and highlights to revisit in the [review workspace](docs/assets/screenshots/review.png).
+## Reading and downloads
 
-## Privacy
+Search PDFs, restore your position, highlight text and create review cards. MP4 and HLS depend on authorized playback and browser support. PPTX is a basic preview. Animations, equations, substituted fonts and complex charts can differ.
 
-External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. Provider keys stay in page-session memory and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
+Open [course archive](docs/assets/screenshots/archive.png). Platform order and ZIP are the defaults. Explicit order fields take precedence with response order as fallback. Natural and custom ordering are available. Filter by chapter, name, format, size, date or change. Only checked, visible entries are requested. Select original files or independent ZIP volumes. Unknown sizes reserve a separate volume. ZIP and browser saves have a 64 MiB per-file limit. For larger files choose original files and authorize a directory if supported. One slide deck opened in the script but timed out or failed to load in the extension. Use native preview if this occurs. DRM, missing permission and preview-only resources need the platform interface. Verify extracted files with `sha256sum -c _Grace/checksums.sha256`. Check the browser download history or authorize a directory. Closing the panel interrupts a volume. Resume unfinished files from the beginning or retry failures. Refresh expired links and wait after rate limits. File previews can time out after 120 seconds. If you see “signal timed out”, wait for the connection to recover, switch resources and reopen the file.
 
-[Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Provider settings](docs/assets/screenshots/ai-settings.png)
+Create a local snapshot explicitly. Refresh the course, inspect differences and download changes before replacing the snapshot. Missing files need manual review. Use the [library](docs/assets/screenshots/library.png) to search indexed paths, filter favorites, inspect history or manage JSON backups.
 
-## Course archives and local library
+## Privacy and development
 
-Press Alt+G and choose the archive command. Check the selection before starting. ZIP volumes follow platform order with up to 64 MiB of file data per volume. For larger files choose original mode and grant directory access. Verify browser-managed saves in Downloads. Closing the tab stops transfers. Reopen and resume manually from the last saved volume. Incomplete files restart from the beginning.
+The two builds share site-origin IndexedDB in one browser profile. Site scripts may access learning records. Use separate profiles for different accounts. Back up before upgrading. Import previews conflicts and keeps existing records. External AI requires explicit consent. Keys stay in memory until the workspace closes. Old versions stored keys in IndexedDB. Normal backups exclude provider settings, AI caches, credentials and temporary addresses.
 
-Build a local index to filter additions, updates, moves and renames next time. Preview-only files cannot be downloaded. After extraction run `sha256sum -c _Grace/checksums.sha256` in the output directory.
+Run `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`, `npm audit` and `npm run licenses`.
 
-[Archive design](docs/architecture/0008-archives.md) · [Archive](docs/assets/screenshots/archive.png) · [Library](docs/assets/screenshots/library.png)
+[Permissions and design](docs/architecture/0009-duplex.md) · [Compatibility](docs/compatibility/browser-matrix.md) · [Versioning](docs/VERSIONING.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [AGPL-3.0-only](LICENSE) · [Scope](LICENSING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-## Development
-
-```bash
-npm ci
-npm run dev
-npm run test
-npm run test:e2e
-npm run build
-```
-
-The userscript build is written to `dist/petite-grace.user.js`.
-
-## License
-
-[AGPL-3.0-only](LICENSE) · [Scope](LICENSING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+To build from source use Node.js 24 with `npm ci` and `npm run build`. Load the extension manually. A Chrome Web Store listing is pending owner submission.

@@ -142,3 +142,55 @@ test("supports keyboard focus mode and a narrow responsive viewport", async ({ p
     /--pg-reader-font-scale:\s*1\.2/,
   );
 });
+
+test("persists and removes a PDF bookmark", async ({ page }) => {
+  await page.goto("/tests/harness/");
+  await expect(page.locator(".pg-pdf-page")).toHaveCount(30);
+  const button = page.getByRole("button", { name: "书签", exact: true });
+  await button.click();
+  await page.getByLabel("书签备注").fill("课前阅读");
+  await page.getByRole("button", { name: "添加", exact: true }).click();
+  const saved = page.getByRole("button", { name: /第 1 页.*课前阅读/ });
+  await expect(saved).toBeVisible();
+  await page.reload();
+  await button.click();
+  await expect(saved).toBeVisible();
+  await page.getByRole("button", { name: "移除", exact: true }).click();
+  await expect(saved).toHaveCount(0);
+});
+
+test("an explicit right-hand PDF page survives a same-row jump and immediate navigation after reload", async ({
+  page,
+}) => {
+  await page.goto("/tests/harness/");
+  await page.getByLabel("PDF 页面布局").selectOption("double");
+  const input = page.getByLabel("跳转页码");
+  for (const n of ["4", "6"]) {
+    await input.fill(n);
+    await input.press("Enter");
+    await expect(input).toHaveValue(n);
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const db = await new Promise<IDBDatabase>((resolve, reject) => {
+            const req = indexedDB.open("petite-grace");
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          try {
+            return await new Promise<number[]>((resolve, reject) => {
+              const req = db.transaction("readingStates").objectStore("readingStates").getAll();
+              req.onsuccess = () => resolve(req.result.map((s) => s.page));
+              req.onerror = () => reject(req.error);
+            });
+          } finally {
+            db.close();
+          }
+        }),
+      )
+      .toContain(Number(n));
+    await page.reload();
+    await expect(input).toHaveValue(n);
+    await expect(page.getByLabel("PDF 页面布局")).toHaveValue("double");
+  }
+});

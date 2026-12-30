@@ -1,6 +1,6 @@
 {
   "name": "petite-grace",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "A lightweight, privacy-first course companion for Xiaoya learning platform.",
@@ -11,7 +11,10 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "npm run build:userscript && npm run build:extension",
+    "build:userscript": "vite build",
+    "build:extension": "vite build --mode extension && node scripts/extension.mjs",
+    "build:all": "npm run build",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,6 +23,7 @@
     "test:watch": "vitest",
     "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
+    "benchmark": "node scripts/benchmark.mjs",
     "verify": "npm run lint && npm run test && npm run build",
     "release:assets": "node scripts/prepare-release.mjs",
     "licenses": "node scripts/check-licenses.mjs",

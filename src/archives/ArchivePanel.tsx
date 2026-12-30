@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { CourseAdapter, CourseSnapshot } from "../platform/xiaoya/types";
+import type { CourseAdapter, CourseSnapshot } from "../course/types";
 import { settingsRepository as store } from "../storage/repositories";
 import { formatBytes as fmt } from "../ui/format";
 import { saveBlob } from "../downloads/queue";

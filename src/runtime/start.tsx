@@ -7,15 +7,31 @@ import { sessionKeys } from "../ai/config-store";
 import { getKey, shortcut } from "./keys";
 import css from "../ui/base.css?inline";
 
-export function start() {
+export function start(kind: "userscript" | "extension" = "userscript") {
   if (window !== window.top || !isXiaoyaHost(location.hostname) || location.protocol !== "https:")
     return;
   const id = "petite-grace-root";
-  if (document.getElementById(id)) return;
+  const existing = document.getElementById(id);
+  const registry = globalThis as typeof globalThis & { __petiteGraceLoaded?: Set<string> };
+  const loaded = (registry.__petiteGraceLoaded ??= new Set<string>());
+  if (loaded.has(kind)) return;
+  loaded.add(kind);
+  const owner = () => document.getElementById(id);
+  function claim() {
+    const old = owner();
+    if (old && old !== host) {
+      if (old.dataset.view && old.matches(":focus-within")) return false;
+      old.removeAttribute("id");
+    }
+    host.id = id;
+    if (!host.isConnected) document.documentElement.append(host);
+    return true;
+  }
   const host = document.createElement("div");
-  host.id = id;
+  host.dataset.runtime = kind;
+  host.dataset.version = __APP_VERSION__;
   host.style.display = "contents";
-  document.documentElement.append(host);
+  if (!existing || kind === "extension" || existing.dataset.runtime !== "extension") claim();
   const shadow = host.attachShadow({ mode: "closed" });
   const dialog = document.createElement("dialog");
   const root = document.createElement("div");
@@ -88,6 +104,9 @@ export function start() {
   });
   function keydown(event: KeyboardEvent) {
     if (!event.isTrusted || event.defaultPrevented) return;
+    if (owner() !== host) {
+      if (owner() || !claim()) return;
+    }
     const view = shortcut(event, binding, dialog.open);
     if (!view) return;
     event.preventDefault();
@@ -99,5 +118,12 @@ export function start() {
   window.addEventListener("focus", refresh);
   window.addEventListener("popstate", refresh);
   window.addEventListener("pagehide", close);
-  return { show, close };
+  function activate(view: "workspace" | "palette" = "palette") {
+    if (!claim()) {
+      window.alert("请先关闭另一端的工作区。");
+      return;
+    }
+    if (!dialog.open) show(view);
+  }
+  return { activate, close };
 }

@@ -7,7 +7,7 @@ import {
   parseAnnotationsImport,
   serializeAnnotations,
 } from "../annotations/service";
-import type { CourseAdapter, CourseSnapshot, ResourceRecord } from "../platform/xiaoya/types";
+import type { CourseAdapter, CourseSnapshot, ResourceRecord } from "../course/types";
 import {
   applyCourseOrdering,
   moveChapterInOrder,
@@ -15,7 +15,7 @@ import {
   type ChapterOrderDirection,
   type ChapterOrderOverrides,
   type CourseSortMode,
-} from "../platform/xiaoya/ordering";
+} from "../course/ordering";
 import { ResourceViewer } from "../reader/ResourceViewer";
 import { Library } from "../library/Library";
 import { ArchivePanel } from "../archives/ArchivePanel";
@@ -108,9 +108,12 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
   );
 
   useEffect(() => {
-    void settingsRepository.get("theme", "light").then((value) => {
-      if (value === "dark" || value === "light") setTheme(value);
-    });
+    void settingsRepository
+      .get("theme", "light")
+      .then((value) => {
+        if (value === "dark" || value === "light") setTheme(value);
+      })
+      .catch(() => setNotice({ message: "本地存储不可用，进度可能无法保存", tone: "error" }));
   }, []);
 
   useEffect(() => {
@@ -237,7 +240,7 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     target.addEventListener("pointercancel", up);
   };
   useEffect(() => {
-    if (!course || selectedResourceId) return;
+    if (!course || selectedResourceId || archive !== null || library || reviewOpen) return;
     const firstChapter = course.rootChapterIds[0] ?? null;
     setActiveChapterId(firstChapter);
     const requested = adapter.getResourceId?.();
@@ -251,7 +254,7 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
       setSelectedResourceId(firstResource.id);
       setActiveChapterId(firstResource.chapterId ?? firstChapter);
     }
-  }, [course, selectedResourceId, adapter]);
+  }, [course, selectedResourceId, archive, library, reviewOpen, adapter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -373,7 +376,7 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
       .catch(() => setNotice({ message: "复习项目保存失败", tone: "error" }));
   };
   const refreshDueReviewCount = async () => {
-    const all = await reviewRepository.list();
+    const all = await reviewRepository.list().catch(() => []);
     setDueReviewCount(dueReviews(all).length);
   };
 

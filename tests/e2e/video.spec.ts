@@ -15,5 +15,11 @@ test("opens a video resource in the in-app player", async ({ page }) => {
         .evaluate((element) => (element as HTMLVideoElement).playbackRate),
     )
     .toBe(1.5);
+  await page.getByRole("button", { name: "时间戳笔记" }).click();
+  await page.getByLabel("书签备注").fill("重点");
+  await page.getByRole("button", { name: "添加", exact: true }).click();
+  await expect(page.getByRole("button", { name: /0:00.*重点/ })).toBeVisible();
+  if (process.env.CAPTURE_SCREENSHOTS)
+    await page.screenshot({ path: "docs/assets/screenshots/video.png" });
   await expect(page.getByRole("link", { name: "平台播放" })).toBeVisible();
 });

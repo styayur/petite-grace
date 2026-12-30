@@ -2049,3 +2049,35 @@ dialog::backdrop {
 .pg-inspector > * {
   flex-shrink: 0;
 }
+
+.pg-marks > section {
+  position: absolute;
+  inset: 60px 12px auto auto;
+  max-height: 55%;
+  overflow: auto;
+  z-index: 8;
+  padding: 12px;
+  border: 1px solid var(--pg-border);
+  border-radius: 8px;
+  background: var(--pg-bg-raised);
+  box-shadow: var(--pg-shadow-md);
+  max-width: 92%;
+}
+.pg-marks > section > div,
+.pg-marks form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pg-marks input {
+  padding: 6px;
+  color: var(--pg-text);
+  background: var(--pg-bg);
+  border: 1px solid var(--pg-border);
+  min-width: 0;
+}
+.pg-marks button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

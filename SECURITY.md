@@ -13,3 +13,5 @@
 - Sanitize platform text before rendering it as HTML.
 - Keep the UI inside a Shadow DOM and avoid global host-page style overrides.
 - Treat downloaded files and imported JSON as untrusted input.
+
+The MV3 worker sends a fixed command to open the palette or workspace. It accepts no requests for data or URLs. Downloads require positive platform permission. Use separate browser profiles on shared devices. Learning data belongs to the site origin. Clear historical keys from the library before sharing a device.

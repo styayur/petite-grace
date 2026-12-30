@@ -1,9 +1,6 @@
+import { Bookmarks } from "../Bookmarks";
 import { useEffect, useRef, useState } from "preact/hooks";
-import type {
-  AuthorizedPlayback,
-  CourseAdapter,
-  ResourceRecord,
-} from "../../platform/xiaoya/types";
+import type { AuthorizedPlayback, CourseAdapter, ResourceRecord } from "../../course/types";
 import { settingsRepository } from "../../storage/repositories";
 
 interface VideoReaderProps {
@@ -33,6 +30,7 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
         throw new Error("当前平台适配器不支持视频播放");
       }
       const resolved = await adapter.resolveVideoPlayback(resource);
+
       const position = await settingsRepository.get(positionKey(resource), 0);
       setSavedPosition(Number(position) || 0);
       setPlayback(resolved);
@@ -242,6 +240,14 @@ export function VideoReader({ resource, adapter, onNotify }: VideoReaderProps) {
       <div class="pg-video-toolbar" role="toolbar" aria-label="视频播放工具栏">
         <strong title={resource.title}>{resource.title}</strong>
         <span class="pg-spacer" />
+        <Bookmarks
+          video
+          id={resource.courseId + ":" + resource.id}
+          position={() => videoRef.current?.currentTime ?? 0}
+          jump={(n) => {
+            if (videoRef.current) videoRef.current.currentTime = n;
+          }}
+        />
         <label class="pg-video-speed">
           速度
           <select

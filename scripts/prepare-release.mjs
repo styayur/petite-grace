@@ -73,11 +73,14 @@ if (acceptance.version !== version) {
 const acceptanceAsset = path.resolve(`artifacts/acceptance-${version}.json`);
 fs.writeFileSync(acceptanceAsset, `${JSON.stringify(acceptance, null, 2)}\n`);
 
+const name = "petite-grace-v" + version + "-chrome.zip";
+const extensionAsset = path.join(artifactDir, name);
+fs.copyFileSync(path.join("dist", name), extensionAsset);
 if (!header.toString().includes("@version      " + version + "\n"))
   throw new Error("Metadata mismatch");
 if (process.env.RELEASE_TAG && process.env.RELEASE_TAG !== "v" + version)
   throw new Error("Tag mismatch");
-const hashTargets = [userAsset, metaAsset, sourceAsset, acceptanceAsset];
+const hashTargets = [userAsset, metaAsset, extensionAsset, sourceAsset, acceptanceAsset];
 const sums = hashTargets.map((file) => {
   const digest = createHash("sha256").update(fs.readFileSync(file)).digest("hex");
   return `${digest}  ${path.basename(file)}`;

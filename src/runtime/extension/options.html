@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>Petite Grace · 设置</title>
+  <style>
+    body {
+      font: 15px/1.7 system-ui;
+      color: #242c28;
+      background: #f8faf9;
+      margin: 12vh auto;
+      max-width: 560px;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 22px;
+      color: #276954;
+    }
+    select {
+      font: inherit;
+      border: 1px solid #bdc9c2;
+      background: white;
+      padding: 6px;
+      border-radius: 6px;
+    }
+    section {
+      padding: 24px 0;
+      border-block: 1px solid #dde3df;
+    }
+    output {
+      margin-left: 12px;
+      color: #276954;
+    }
+  </style>
+  <h1>Petite Grace</h1>
+  <section>
+    <label
+      >点击扩展图标时打开　<select>
+        <option value="palette">命令面板</option>
+        <option value="workspace">学习工作区</option>
+      </select></label
+    ><output role="status"></output>
+  </section>
+  <p>
+    在小雅页面按 Alt + G 搜索命令，按 Alt + Shift + G
+    进入工作区。在「快捷键与帮助」中可更改当前站点的唤起键。
+  </p>
+  <p>
+    学习记录保存在当前站点，备份和清除入口位于「本地资料库」。本扩展无需浏览历史或 Cookie
+    权限。关闭标签页会中断下载。
+  </p>
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</html>

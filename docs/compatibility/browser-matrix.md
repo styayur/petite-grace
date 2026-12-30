@@ -1,33 +1,25 @@
-# Browser Compatibility Matrix
+# Duplex v0.8.0 compatibility
 
-| Browser                       | Version tested | Status                           | Notes                                                                          |
-| ----------------------------- | -------------- | -------------------------------- | ------------------------------------------------------------------------------ |
-| Chrome for Testing (Chromium) | 160.0.8195.19  | Fixture and live checks passed   | PDF.js, IndexedDB, Shadow DOM, keyboard and responsive tests                   |
-| Microsoft Edge (Chromium)     | Not yet tested | Expected compatible, not claimed | Same Chromium engine but user-script manager behavior still needs a live check |
-| Firefox                       | Not yet tested | Not claimed                      | IndexedDB and PDF.js likely work; userscript/API behavior needs verification   |
-| Safari                        | Not yet tested | Not claimed                      | No compatibility claim until real testing is completed                         |
+Chrome for Testing 160.0.8195.19 on Windows ran a manager-free userscript and a locally unpacked MV3 ZIP against one authorized course. The [live observations](../acceptance/v0.8.0.json) cover the core paths. Automated fixtures also exercise error recovery and coexistence. PASS covers the samples exercised in these profiles.
 
-## Tested surface
+| Capability                       | Userscript injection | Chrome MV3     | Edge MV3       |
+| -------------------------------- | -------------------- | -------------- | -------------- |
+| Silent launch                    | PASS                 | PASS           | NOT_VERIFIED   |
+| Palette                          | PASS                 | PASS           | NOT_VERIFIED   |
+| Shortcut                         | PASS                 | PASS           | NOT_VERIFIED   |
+| Course directory                 | PASS                 | PASS           | NOT_VERIFIED   |
+| PDF                              | PASS                 | PASS           | NOT_VERIFIED   |
+| MP4 / HLS                        | PARTIAL              | PARTIAL        | NOT_VERIFIED   |
+| PPTX                             | PARTIAL              | PARTIAL        | NOT_VERIFIED   |
+| Highlights and notes             | PASS                 | PASS           | NOT_VERIFIED   |
+| Downloads                        | PASS                 | PASS           | NOT_VERIFIED   |
+| ZIP                              | PASS                 | PASS           | NOT_VERIFIED   |
+| Incremental selection            | PASS                 | PASS           | NOT_VERIFIED   |
+| Transfer recovery                | PASS                 | PASS           | NOT_VERIFIED   |
+| Background downloads             | NOT_APPLICABLE       | NOT_APPLICABLE | NOT_APPLICABLE |
+| Backup and restore               | PASS                 | PASS           | NOT_VERIFIED   |
+| Coexistence with injected script | PASS                 | PASS           | NOT_VERIFIED   |
 
-- 1280×800 desktop viewport
-- 480×820 narrow viewport
-- Light theme
-- PDF continuous/virtualized rendering
-- MP4/native HLS/hls.js video initialization
-- Signed-resource security boundaries
-- Exercise state persistence
-- Annotation persistence and zoom stability
-- Review workflow
-- AI settings modal and consent gating
+The MV3 transfer test injects a 401 on the first download, closes Chromium, launches a fresh process on the same profile and explicitly resumes. It compares the extracted PDF with the original bytes and checks the manifest digest.
 
-The Foundation build ran on one authorized course via direct script injection. The top-level order matched the native view. PDF search, zoom, reload, annotation export and import, PPTX navigation, video decoding and returning from a native folder were exercised.
-
-Silhouette also passed live keyboard launch, palette search, quiet initial loading and workspace closure.
-
-Archivum passed a single-file live ZIP transfer, including cancellation, page reload, explicit recovery and checksum verification. Large transfer limits were tested with synthetic data only.
-
-## Not tested
-
-- Installation and update through a userscript manager
-- Browser-extension installation in Edge/Firefox/Safari
-- Real PPTX files with complex charts, SmartArt, animations or formula objects
+Chrome Stable, Tampermonkey, ScriptCat, Edge, remote manager updates and physical toolbar clicks remain NOT_VERIFIED. No support claim for Firefox or Safari. A short muted video sample does not cover every codec or HLS configuration. A live presentation rendered and navigated to slide two in the injected script. The extension encountered a timeout and a blocked fetch on that sample. Another presentation loaded in MV3 and advanced to the second slide. Preview depends on the response, the network and browser cross-origin rules. Browser-managed save completion must be checked in Downloads. The live ZIP check used one permitted PDF. Multi-volume and failure paths use controlled samples.

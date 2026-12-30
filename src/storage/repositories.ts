@@ -1,17 +1,17 @@
 import type { Annotation } from "../annotations/types";
 import type { ExerciseState } from "../exercises/types";
-import type { CourseSnapshot } from "../platform/xiaoya/types";
+import type { CourseSnapshot } from "../course/types";
 import type { ReadingState } from "../reader/types";
 import type { ReviewItem } from "../review/types";
-import { dbPromise, type AppSetting, type AiCacheRecord } from "./db";
+import { database, type AppSetting, type AiCacheRecord } from "./db";
 
 export const coursesRepository = {
   async get(courseId: string): Promise<CourseSnapshot | undefined> {
-    return (await dbPromise).get("courses", courseId);
+    return (await database()).get("courses", courseId);
   },
   async put(course: CourseSnapshot): Promise<void> {
     await (
-      await dbPromise
+      await database()
     ).put("courses", {
       ...course,
       teachers: [],
@@ -19,91 +19,84 @@ export const coursesRepository = {
     });
   },
   async clear(): Promise<void> {
-    await (await dbPromise).clear("courses");
+    await (await database()).clear("courses");
   },
 };
 
 export const readingRepository = {
   async get(documentId: string): Promise<ReadingState | undefined> {
-    return (await dbPromise).get("readingStates", documentId);
+    return (await database()).get("readingStates", documentId);
   },
   async put(state: ReadingState): Promise<void> {
-    await (await dbPromise).put("readingStates", state);
+    await (await database()).put("readingStates", state);
   },
 };
 
 export const annotationRepository = {
   async listByDocument(documentId: string): Promise<Annotation[]> {
-    return (await dbPromise).getAllFromIndex("annotations", "by-document", documentId);
+    return (await database()).getAllFromIndex("annotations", "by-document", documentId);
   },
   async put(annotation: Annotation): Promise<void> {
-    await (await dbPromise).put("annotations", annotation);
+    await (await database()).put("annotations", annotation);
   },
   async delete(id: string): Promise<void> {
-    await (await dbPromise).delete("annotations", id);
+    await (await database()).delete("annotations", id);
   },
   async clear(): Promise<void> {
-    await (await dbPromise).clear("annotations");
+    await (await database()).clear("annotations");
   },
 };
 
 export const reviewRepository = {
   async list(): Promise<ReviewItem[]> {
-    return (await dbPromise).getAll("reviewItems");
+    return (await database()).getAll("reviewItems");
   },
   async put(item: ReviewItem): Promise<void> {
-    await (await dbPromise).put("reviewItems", item);
+    await (await database()).put("reviewItems", item);
   },
   async delete(id: string): Promise<void> {
-    await (await dbPromise).delete("reviewItems", id);
+    await (await database()).delete("reviewItems", id);
   },
   async clear(): Promise<void> {
-    await (await dbPromise).clear("reviewItems");
+    await (await database()).clear("reviewItems");
   },
 };
 
 export const exerciseRepository = {
   async listByResource(resourceId: string): Promise<ExerciseState[]> {
-    return (await dbPromise).getAllFromIndex("exerciseStates", "by-resource", resourceId);
+    return (await database()).getAllFromIndex("exerciseStates", "by-resource", resourceId);
   },
   async put(state: ExerciseState): Promise<void> {
-    await (await dbPromise).put("exerciseStates", state);
+    await (await database()).put("exerciseStates", state);
   },
 };
 
 export const aiCacheRepository = {
   async get(key: string): Promise<AiCacheRecord | undefined> {
-    return (await dbPromise).get("aiCache", key);
+    return (await database()).get("aiCache", key);
   },
   async put(record: AiCacheRecord): Promise<void> {
-    await (await dbPromise).put("aiCache", record);
+    await (await database()).put("aiCache", record);
   },
 };
 
 export const settingsRepository = {
   async get<T>(key: string, fallback: T): Promise<T> {
-    const record = await (await dbPromise).get("settings", key);
+    const record = await (await database()).get("settings", key);
     return record ? (record.value as T) : fallback;
   },
   async put(key: string, value: unknown): Promise<void> {
     const setting: AppSetting = { key, value };
-    await (await dbPromise).put("settings", setting);
+    await (await database()).put("settings", setting);
   },
   async clear(): Promise<void> {
-    await (await dbPromise).clear("settings");
+    await (await database()).clear("settings");
   },
 };
 
 export async function clearAllLocalData(): Promise<void> {
-  const db = await dbPromise;
-  await Promise.all([
-    db.clear("courses"),
-    db.clear("readingStates"),
-    db.clear("annotations"),
-    db.clear("reviewItems"),
-    db.clear("settings"),
-    db.clear("providerSecrets"),
-    db.clear("aiCache"),
-    db.clear("exerciseStates"),
-  ]);
+  const db = await database();
+  const tx = db.transaction([...db.objectStoreNames], "readwrite");
+  for (const name of db.objectStoreNames) void tx.objectStore(name).clear();
+  await tx.done;
 }

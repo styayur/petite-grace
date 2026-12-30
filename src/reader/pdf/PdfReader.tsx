@@ -411,7 +411,9 @@ export function PdfReader({
   };
 
   const captureSelection = () => {
-    const selection = window.getSelection();
+    const scope = scrollRef.current?.getRootNode() as
+      (ShadowRoot & { getSelection?: () => Selection | null }) | undefined;
+    const selection = scope?.getSelection?.() ?? window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
       setSelectionDraft(null);
       return;

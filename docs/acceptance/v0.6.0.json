@@ -1,0 +1,59 @@
+{
+  "version": "0.6.0",
+  "realPlatform": "verified",
+  "evidence": {
+    "sourceCommit": "9c38a2bbb03abf0f8f223fea26ebf70254b22d55",
+    "productFingerprint": "6e14af150a76c768b9e167899ebfb989d369ecde26596af04f7fc482f09fa117",
+    "method": "Authorized live course. Userscript bundle loaded by browser automation. No claim of manager-specific acceptance.",
+    "live": [
+      {
+        "runtime": "userscript",
+        "check": "course",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The full native top-level sequence matched and the resource list was populated."
+      },
+      {
+        "runtime": "userscript",
+        "check": "reading",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The PDF opened with the previously saved layout and zoom. Text and highlights rendered."
+      },
+      {
+        "runtime": "userscript",
+        "check": "annotations",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The existing note was visible. A local export, removal and re-import restored the note."
+      },
+      {
+        "runtime": "userscript",
+        "check": "permissions",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Both enabled and disabled resource download actions matched the course permissions."
+      },
+      {
+        "runtime": "userscript",
+        "check": "navigation",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "Closed the workspace, entered a folder and returned to one launcher."
+      },
+      {
+        "runtime": "userscript",
+        "check": "palette",
+        "status": "PASS",
+        "date": "2026-12-30",
+        "browser": "Chrome for Testing 160.0.8195.19",
+        "observation": "The initial page and command palette made no course requests. Alt+G, focused search, Enter, Escape and Alt+Shift+G worked."
+      }
+    ]
+  }
+}

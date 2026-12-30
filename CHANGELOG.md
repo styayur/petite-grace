@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.0] · Silhouette
+
+- Keep the native course quiet until Alt+G opens commands or Alt+Shift+G opens the workspace. Restore focus when dismissed and clear the workspace on route changes.
+
 ## [0.5.0] · Foundation
 
 - Read the tenant course tree in platform order. Hide the transport root, retain empty folders and distinguish downloadable files from preview-only resources. Wait for resource selection on multi-file course pages.

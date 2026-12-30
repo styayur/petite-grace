@@ -2,9 +2,9 @@
 
 Read course files, watch lectures and turn highlights into review cards on Xiaoya (`*.ai-augmented.com`). The userscript works with resources you already have permission to access.
 
-[Install 0.5.0](https://github.com/styayur/petite-grace/releases/download/v0.5.0/petite-grace.user.js) · [Release notes](docs/releases/v0.5.0.md) · [简体中文](README.zh-CN.md)
+[Install 0.6.0](https://github.com/styayur/petite-grace/releases/download/v0.6.0/petite-grace.user.js) · [Release notes](docs/releases/v0.6.0.md) · [简体中文](README.zh-CN.md)
 
-Foundation passed live checks in one course using script injection in Chrome for Testing. Manager installation and upgrades still need separate verification. Automatic updates follow GitHub’s latest stable release.
+Silhouette passed live checks in one course using script injection in Chrome for Testing. Manager installation and upgrades still need separate verification. Automatic updates follow GitHub’s latest stable release.
 
 [Architecture](docs/architecture/0007-foundation.md) · [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ Foundation passed live checks in one course using script injection in Chrome for
 
 1. Install Tampermonkey, ScriptCat or a compatible Chromium userscript manager.
 2. Install `petite-grace.user.js` from the release above.
-3. Sign in to Xiaoya, open a course and select Petite Grace at the bottom right.
+3. Sign in to Xiaoya, open a course and press Alt+G for commands or Alt+Shift+G for the workspace. Escape closes the panel. Use the script manager menu to change a conflicting shortcut.
 
 Search PDFs, resume MP4/HLS playback or preview basic PPTX layouts. Animations, SmartArt, complex charts, equations and substituted fonts may render differently. Add notes and highlights to revisit in the [review workspace](docs/assets/screenshots/review.png).
 

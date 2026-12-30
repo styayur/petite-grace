@@ -1,7 +1,7 @@
 import CryptoJS from "crypto-js";
 import { Zip, ZipPassThrough, strToU8 } from "fflate";
 import type { Entry, Snapshot, Change } from "./plan";
-import { groups, LIMIT } from "./plan";
+import { clean, needsVolume, LIMIT } from "./plan";
 export type Phase =
   | "待处理"
   | "获取资源信息"
@@ -167,20 +167,27 @@ export function pack() {
   };
 }
 function report(zip: ReturnType<typeof pack>, job: Job, results: Result[], part: number) {
-  const selected = new Set(job.entries.map((e) => e.id));
+  const paths = new Set(results.map((r) => r.path));
   const failures = results.filter((r) => !r.sha256);
   const success = results.filter((r) => r.sha256);
+  const parents = new Set<string>();
+  for (const { path } of success) {
+    for (let i = path.indexOf("/"); i >= 0; i = path.indexOf("/", i + 1))
+      parents.add(path.slice(0, i + 1));
+  }
   const manifest = {
     course: job.snapshot.title,
     part,
     expected: job.entries.length,
     inVolume: success.length,
-    folders: job.snapshot.folders,
-    resources: job.snapshot.entries.map((e) => ({
-      ...e,
-      selected: selected.has(e.id),
-      changes: job.changes.get(e.id),
-    })),
+    folders: job.snapshot.folders.filter((f) => parents.has(f.path)),
+    resources: job.entries
+      .filter((e) => paths.has(e.path))
+      .map((e) => ({
+        ...e,
+        selected: true,
+        changes: job.changes.get(e.id),
+      })),
     results,
   };
   const files: Record<string, string> = {
@@ -260,156 +267,169 @@ export class ArchiveRun {
       }
       signal.throwIfAborted();
     };
-    const parts = groups(job.entries, job.zip);
-    if (!parts.length) {
+    const entries = job.entries;
+    if (!entries.length) {
       emit("已取消", undefined, "没有可下载资源");
       return;
     }
-    let part = 0;
+    let part = 1;
     const stamp = crypto.randomUUID();
+    const course = clean(Array.from(clean(job.snapshot.title)).slice(0, 40).join(""));
+    let zip = pack();
+    let volume: Result[] = [];
+    let payload = 0;
+    const flush = async () => {
+      await gate();
+
+      emit("归档中", undefined, "第 " + part + " 卷");
+      for (const r of volume) if (r.sha256) r.phase = "归档中";
+      if (job.manifest) report(zip, job, volume, part);
+      if (job.manifest || volume.some((r) => r.sha256)) {
+        emit("保存中");
+        const saved = await job.save(
+          course + "-" + stamp.slice(0, 8) + "-" + String(part).padStart(3, "0") + ".zip",
+          zip.end(),
+        );
+        for (const r of volume)
+          if (r.sha256) {
+            r.phase = saved ? "已完成" : "已交给浏览器";
+            results.push(r);
+          }
+        await job.persist(results);
+      }
+    };
     try {
-      for (const entries of parts) {
-        part++;
-        const zip = pack();
-        if (job.zip && part === 1)
-          for (const folder of job.snapshot.folders) zip.add(folder.path, new Uint8Array());
-        const volume: Result[] = [];
-        for (const entry of entries) {
-          let bytes: Uint8Array<ArrayBuffer> | undefined;
-          let written: { sha256: string; length: number } | undefined;
-          const outputName = stamp + "-" + part + "-" + entry.path.split("/").at(-1);
-          let phase: Phase = "下载失败";
-          for (let attempt = 0; attempt < 3;) {
-            await gate();
-            const before = loaded;
-            const active = (this.active = new AbortController());
-            try {
-              emit("获取资源信息", entry);
-              const response = await job.open(entry, active.signal);
-              emit("下载中", entry);
-              const received = await receive(
-                response,
-                entry,
-                active.signal,
-                (count) => {
-                  loaded += count;
-                  transferred += count;
-                  if (performance.now() - last >= 300) emit("下载中", entry);
-                },
-                !job.zip && job.createWriter ? () => job.createWriter!(outputName) : undefined,
-              );
-              if (received instanceof Uint8Array) bytes = received;
-              else written = received;
+      // File paths create their parent directories on extraction, even for nested chapters.
+      for (const [index, entry] of entries.entries()) {
+        let bytes: Uint8Array<ArrayBuffer> | undefined;
+        let written: { sha256: string; length: number } | undefined;
+        const outputName = stamp + "-" + (index + 1) + "-" + entry.path.split("/").at(-1);
+        let phase: Phase = "下载失败";
+        for (let attempt = 0; attempt < 3;) {
+          await gate();
+          const before = loaded;
+          const active = (this.active = new AbortController());
+          try {
+            emit("获取资源信息", entry);
+            const response = await job.open(entry, active.signal);
+            emit("下载中", entry);
+            const received = await receive(
+              response,
+              entry,
+              active.signal,
+              (count) => {
+                loaded += count;
+                transferred += count;
+                if (performance.now() - last >= 300) emit("下载中", entry);
+              },
+              !job.zip && job.createWriter ? () => job.createWriter!(outputName) : undefined,
+            );
+            if (received instanceof Uint8Array) bytes = received;
+            else written = received;
+            break;
+          } catch (reason) {
+            loaded = before;
+            signal.throwIfAborted();
+            if (active.signal.aborted) continue;
+            if (
+              reason instanceof DOMException &&
+              [
+                "AbortError",
+                "QuotaExceededError",
+                "NotAllowedError",
+                "InvalidModificationError",
+              ].includes(reason.name)
+            )
+              throw reason;
+            const {
+              status,
+              delay = 0,
+              code,
+            } = reason as { status?: number; delay?: number; code?: string };
+            if (status === 401) {
+              phase = "等待重新登录";
               break;
-            } catch (reason) {
-              loaded = before;
-              signal.throwIfAborted();
-              if (active.signal.aborted) continue;
-              if (
-                reason instanceof DOMException &&
-                [
-                  "AbortError",
-                  "QuotaExceededError",
-                  "NotAllowedError",
-                  "InvalidModificationError",
-                ].includes(reason.name)
-              )
-                throw reason;
-              const {
-                status,
-                delay = 0,
-                code,
-              } = reason as { status?: number; delay?: number; code?: string };
-              if (status === 401) {
-                phase = "等待重新登录";
-                break;
-              }
-              if (status === 403 || code === "DOWNLOAD_NOT_PERMITTED") {
-                phase = "无权访问";
-                break;
-              }
-              if (status === 404 || status === 410 || status === 413 || code === "NO_RESOURCE_ID") {
-                phase = "资源不可用";
-                break;
-              }
-              if (status === 429 && (delay > 30000 || attempt >= 2)) {
-                emit("等待重试", entry, "服务器限流，本次任务已停止，请稍后恢复");
-                return;
-              }
-              if (++attempt === 3 || (status && status < 500 && status !== 429)) break;
-              const ms = Math.max(delay, 500 * 2 ** (attempt - 1));
-              emit("等待重试", entry, (status ?? "网络中断") + " · " + ms / 1000 + " 秒");
-              await wait(ms, signal);
-            } finally {
-              this.active = undefined;
             }
+            if (status === 403 || code === "DOWNLOAD_NOT_PERMITTED") {
+              phase = "无权访问";
+              break;
+            }
+            if (status === 404 || status === 410 || status === 413 || code === "NO_RESOURCE_ID") {
+              phase = "资源不可用";
+              break;
+            }
+            if (status === 429 && (delay > 30000 || attempt >= 2)) {
+              emit("等待重试", entry, "服务器限流，本次任务已停止，请稍后恢复");
+              return;
+            }
+            if (++attempt === 3 || (status && status < 500 && status !== 429)) break;
+            const ms = Math.max(delay, 500 * 2 ** (attempt - 1));
+            emit("等待重试", entry, (status ?? "网络中断") + " · " + ms / 1000 + " 秒");
+            await wait(ms, signal);
+          } finally {
+            this.active = undefined;
           }
-          if (!written) await gate();
-          const result: Result = {
-            id: entry.id,
-            path: entry.path,
-            phase,
-            time: new Date().toISOString(),
-            revision: entry.revision,
-            modified: entry.modified,
-          };
-          if (written) {
-            result.bytes = written.length;
-            result.sha256 = written.sha256;
-            result.phase = "已完成";
-            results.push(result);
-            await job.persist(results);
-            if (parts.length > part) await wait(150, signal);
-            continue;
-          }
-          if (bytes) {
-            emit("校验中", entry);
-            result.sha256 = Array.from(
-              new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-              (n) => n.toString(16).padStart(2, "0"),
-            ).join("");
-            result.bytes = bytes.length;
-            emit("归档中", entry);
-            if (job.zip) zip.add(entry.path, bytes);
-          }
-          volume.push(result);
-          if (!bytes) {
-            results.push(result);
-            await job.persist(results);
-            emit(phase, entry, statusHint(phase));
-          }
-          if (phase === "等待重新登录") return;
-          if (entries.length > 1 || parts.length > 1) await wait(150, signal);
-          if (!job.zip && bytes) {
-            await gate();
-            emit("保存中", entry);
-            result.phase = (await job.save(outputName, new Blob([bytes])))
-              ? "已完成"
-              : "已交给浏览器";
-            results.push(result);
-            await job.persist(results);
-          }
+        }
+        if (!written) await gate();
+        const result: Result = {
+          id: entry.id,
+          path: entry.path,
+          phase,
+          time: new Date().toISOString(),
+          revision: entry.revision,
+          modified: entry.modified,
+        };
+        if (written) {
+          result.bytes = written.length;
+          result.sha256 = written.sha256;
+          result.phase = "已完成";
+          results.push(result);
+          await job.persist(results);
+          if (index + 1 < entries.length) await wait(150, signal);
+          continue;
+        }
+        if (bytes) {
+          emit("校验中", entry);
+          result.sha256 = Array.from(
+            new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+            (n) => n.toString(16).padStart(2, "0"),
+          ).join("");
+          result.bytes = bytes.length;
+          emit("归档中", entry);
         }
         if (job.zip) {
-          await gate();
-          emit("归档中", undefined, "第 " + part + " / " + parts.length + " 卷");
-          for (const r of volume) if (r.sha256) r.phase = "归档中";
-          if (job.manifest) report(zip, job, volume, part);
-          if (job.manifest || volume.some((r) => r.sha256)) {
-            emit("保存中");
-            const saved = await job.save(
-              "Petite-Grace-" + stamp + "-" + String(part).padStart(3, "0") + ".zip",
-              zip.end(),
-            );
-            for (const r of volume)
-              if (r.sha256) {
-                r.phase = saved ? "已完成" : "已交给浏览器";
-                results.push(r);
-              }
-            await job.persist(results);
+          if (needsVolume(volume.length, payload, bytes?.length ?? 0)) {
+            await flush();
+            await gate();
+            zip = pack();
+            volume = [];
+            payload = 0;
+            part++;
           }
+          if (bytes) {
+            zip.add(entry.path, bytes);
+            payload += bytes.length;
+          }
+          volume.push(result);
+        }
+        if (!bytes) {
+          results.push(result);
+          await job.persist(results);
+          emit(phase, entry, statusHint(phase));
+        }
+        if (phase === "等待重新登录") return;
+        if (index + 1 < entries.length) await wait(150, signal);
+        if (!job.zip && bytes) {
+          await gate();
+          emit("保存中", entry);
+          result.phase = (await job.save(outputName, new Blob([bytes])))
+            ? "已完成"
+            : "已交给浏览器";
+          results.push(result);
+          await job.persist(results);
         }
       }
+      if (job.zip) await flush();
       signal.throwIfAborted();
       emit(
         results.some((r) => !r.sha256)

@@ -145,12 +145,16 @@ export function compare(next: Snapshot, previous?: Snapshot) {
   return { changes, missing: [...old.values()] };
 }
 export const LIMIT = 64 * 1024 * 1024;
+export function needsVolume(count: number, bytes: number, next: number) {
+  return count >= 500 || (bytes > 0 && (bytes >= LIMIT || bytes + next > LIMIT));
+}
+// Preview only. Unknown sizes are measured when the response arrives.
 export function groups(entries: Entry[], zip: boolean) {
   const parts: Entry[][] = [];
   let bytes = 0;
   for (const e of entries) {
-    const size = e.size ?? LIMIT;
-    if (!parts.length || !zip || bytes + size > LIMIT || parts.at(-1)!.length >= 500) {
+    const size = e.size ?? 0;
+    if (!parts.length || !zip || needsVolume(parts.at(-1)!.length, bytes, size)) {
       parts.push([]);
       bytes = 0;
     }

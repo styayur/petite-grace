@@ -479,8 +479,10 @@ export function ArchivePanel({
         </div>
         <div>
           已选 {chosen.length}　可尝试 {eligible.length}　不可下载 {chosen.length - eligible.length}
-          　已知 {fmt(total)}　大小未知 {unknown}　预计 {groups(eligible, prefs.zip).length}{" "}
-          {prefs.zip ? "卷" : "个文件"}
+          　已知 {fmt(total)}　大小未知 {unknown}　
+          {prefs.zip && unknown
+            ? "按实际大小分卷"
+            : "预计 " + groups(eligible, prefs.zip).length + (prefs.zip ? " 卷" : " 个文件")}
         </div>
         {summary}
         {latest && !busy && (

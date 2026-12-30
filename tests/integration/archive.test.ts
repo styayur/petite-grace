@@ -197,3 +197,74 @@ it.each([true, false])(
   },
   30000,
 );
+
+it("packs six unknown-size downloads into one named ZIP in course order", async () => {
+  const { job, run, files } = setup();
+  const sizes = [216, 383, 366, 391, 218, 819];
+  job.snapshot.title = "工程材料";
+  job.snapshot.entries = job.entries = sizes.map((_, i) => ({
+    ...job.entries[0]!,
+    id: String(i),
+    path: "工程材料/" + i + ".pdf",
+    size: undefined,
+  }));
+  job.open = async (e) => new Response(new Uint8Array(sizes[Number(e.id)]! * 1024));
+  const save = vi.spyOn(job, "save");
+  await run.run(job);
+  expect(files).toHaveLength(1);
+  expect(save.mock.calls[0]![0]).toMatch(/^工程材料-[a-f0-9]{8}-001\.zip$/);
+  const zip = unzipSync(new Uint8Array(await files[0]!.arrayBuffer()));
+  expect(Object.keys(zip).filter((p) => p.endsWith(".pdf"))).toEqual(
+    job.entries.map((e) => e.path),
+  );
+  expect(job.entries.map((e) => zip[e.path]!.length)).toEqual(sizes.map((n) => n * 1024));
+  expect(JSON.parse(strFromU8(zip["_Grace/manifest.json"]!)).inVolume).toBe(6);
+});
+
+it.each([true, false])(
+  "archives only the selected chapter's successful paths (manifest=%s)",
+  async (manifest) => {
+    const { job, run, files } = setup();
+    job.manifest = manifest;
+    const folders = Array.from({ length: 12 }, (_, i) => ({
+      id: String(i + 1),
+      parent: null,
+      path: "示例课程/" + String(i + 1).padStart(2, "0") + " 章节/",
+    }));
+    const entries = folders.map((f) => ({
+      ...job.entries[0]!,
+      id: f.id,
+      chapter: f.id,
+      path: f.path + "资料.pdf",
+      size: undefined,
+    }));
+    const selected = entries[10]!;
+    const nested = { id: "nested", parent: selected.id, path: folders[10]!.path + "答案/" };
+    const failed = { ...selected, id: "bad", path: folders[10]!.path + "缺失/失效.pdf" };
+    selected.path = nested.path + "习题答案.pdf";
+    selected.chapter = nested.id;
+    job.snapshot = {
+      ...job.snapshot,
+      folders: [
+        ...folders,
+        nested,
+        { id: "missing", parent: "11", path: folders[10]!.path + "缺失/" },
+      ],
+      entries: [...entries, failed],
+    };
+    job.entries = [selected, failed];
+    job.open = async (e) =>
+      e.id === "bad" ? new Response(null, { status: 404 }) : new Response("abc");
+    await run.run(job);
+    expect(files).toHaveLength(1);
+    const zip = unzipSync(new Uint8Array(await files[0]!.arrayBuffer()));
+    expect(Object.keys(zip).filter((p) => !p.startsWith("_Grace/"))).toEqual([selected.path]);
+    expect(strFromU8(zip[selected.path]!)).toBe("abc");
+    if (manifest) {
+      const report = JSON.parse(strFromU8(zip["_Grace/manifest.json"]!));
+      expect(report.folders).toEqual([folders[10], nested]);
+      expect(report.resources.map((e: { id: string }) => e.id)).toEqual(["11", "bad"]);
+      expect(JSON.parse(strFromU8(zip["_Grace/failures.json"]!))).toMatchObject([{ id: "bad" }]);
+    }
+  },
+);

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { plan, compare, groups, LIMIT, clean } from "../../src/archives/plan";
+import { plan, compare, groups, needsVolume, LIMIT, clean } from "../../src/archives/plan";
 import { mapCourseSnapshot } from "../../src/platform/xiaoya/mapping";
 import { parseChapterNumber } from "../../src/course/ordering";
 it.each([0, 1, 100, 1000, 10000])(
@@ -54,4 +54,10 @@ it("retains repeated resources, empty chapters and version uncertainty", () => {
   expect(compare(snapshot, snapshot).changes.get("r")).toContain("待复核");
   expect(clean("CON.pdf")).toBe("_CON.pdf");
   expect(parseChapterNumber("Chapter XIV")?.segments).toEqual([14]);
+});
+
+it("keeps exact fits together and splits before crossing either limit", () => {
+  expect(needsVolume(499, LIMIT - 7, 7)).toBe(false);
+  expect(needsVolume(499, LIMIT - 7, 8)).toBe(true);
+  expect(needsVolume(500, 1, 1)).toBe(true);
 });

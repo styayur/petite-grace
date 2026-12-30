@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.1] · Assurance
+
+- Group files of unknown size by measured payload. Keep course order and use the course name in ZIP filenames.
+- Only create paths for files actually archived in each volume. Omit empty chapters and keep failed downloads in the report.
+- Diagnose missing extension workers separately from runtime coordination failures.
+
 ## [0.8.0] · Duplex
 
 - Preserve explicit PDF and slide destinations across reloads, including the right page of a spread.

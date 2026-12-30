@@ -1,0 +1,91 @@
+{
+  "version": "0.8.1",
+  "realPlatform": "partial",
+  "waiver": {
+    "scope": "extension-zip-live-and-cross-runtime-migration",
+    "decision": "WAIVED",
+    "authorizedBy": "repository owner",
+    "date": "2026-12-31",
+    "reason": "Owner requested direct release without another local ZIP installation. This includes the cross-runtime transfer requiring that installation. No automated check is waived."
+  },
+  "evidence": {
+    "sourceCommit": "b099402e8dc006916e19ffe374a600ffb4ae22b5",
+    "productFingerprint": "d70043748276e2d0098e3113658b83c96c1f7e908f8d6a0141829f7c6e60e568",
+    "automated": "https://github.com/styayur/petite-grace/actions/runs/52791142112",
+    "method": "Owner-installed script on an authenticated course. The Chrome extension ZIP ran against synthetic data in CI. Local MV3 and cross-runtime migration were not retested.",
+    "live": [
+      {
+        "runtime": "userscript",
+        "check": "course",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "A signed-in course populated the chapter tree and 50 archive entries. The chapter selector retained the native ordinal of the chosen chapter."
+      },
+      {
+        "runtime": "userscript",
+        "check": "reading",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Opened a permitted two-page PDF from all resources and navigated to the rendered second page."
+      },
+      {
+        "runtime": "userscript",
+        "check": "annotations",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Added a page-two bookmark and confirmed its entry and remove action in the bookmark menu."
+      },
+      {
+        "runtime": "userscript",
+        "check": "permissions",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Full selection separated 19 eligible and 31 unavailable items. Only the ten eligible PDFs of one filtered chapter were requested."
+      },
+      {
+        "runtime": "userscript",
+        "check": "navigation",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Closed the archive and workspace with Escape, switched chapters and opened a PDF from the all-resources list."
+      },
+      {
+        "runtime": "userscript",
+        "check": "palette",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Alt+G opened the command palette on the native course. Enter opened the workspace."
+      },
+      {
+        "runtime": "userscript",
+        "check": "archive",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Ten PDFs without size metadata, 3.0 MB aggregate, completed with no failures. Browser download observed. Owner confirmed one ZIP, ten PDFs and no unrelated chapter folders."
+      },
+      {
+        "runtime": "userscript",
+        "check": "resume",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Interrupted the filtered job with Escape. Reopening showed 0/10 and explicit resume. Resume delivered a download and reported 10/10 and zero failures. The skipped counter reflected the full selector, not the resumed subset."
+      },
+      {
+        "runtime": "userscript",
+        "check": "upgrade",
+        "status": "PASS",
+        "browser": "Chrome (exact version and manager not recorded)",
+        "date": "2026-12-31",
+        "observation": "Observed userscript 0.8.0 before the owner updated it. The same course then reported 0.8.1, with the earlier completed job still visible."
+      }
+    ]
+  }
+}

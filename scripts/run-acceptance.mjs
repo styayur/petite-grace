@@ -1,5 +1,5 @@
 import { productFingerprint } from "./product.mjs";
-import { verified } from "./live-evidence.ts";
+import { verified, assuranceWaiver } from "./live-evidence.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,15 +32,16 @@ const realPlatform =
   verified(record, pkg.version) && record.evidence.productFingerprint === fingerprint
     ? "verified"
     : "not_verified";
+const waiver = assuranceWaiver(record, pkg.version, fingerprint);
 const automatedPassed = Object.values(results).every((value) => value === "passed");
 const releaseGate =
-  !pkg.version.includes("-") && automatedPassed && realPlatform === "verified"
+  !pkg.version.includes("-") && automatedPassed && (realPlatform === "verified" || waiver)
     ? "ready"
     : "blocked";
 const blockers = [];
 if (pkg.version.includes("-")) blockers.push("prerelease-version");
 if (!automatedPassed) blockers.push("automated-verification");
-if (realPlatform !== "verified") blockers.push("real-platform-acceptance");
+if (realPlatform !== "verified" && !waiver) blockers.push("real-platform-acceptance");
 
 const acceptance = {
   version: pkg.version,
@@ -54,7 +55,8 @@ const acceptance = {
   security: results.security,
   licenses: results.licenses,
   build: results.build,
-  realPlatform,
+  realPlatform: waiver ? "partial" : realPlatform,
+  ...(waiver ? { waiver: record.waiver } : {}),
   releaseGate,
   blockers,
   generatedAt: new Date().toISOString(),

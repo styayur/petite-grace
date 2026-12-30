@@ -69,3 +69,20 @@ it.each([
   live.pop();
   expect(verified(record, version)).toBe(false);
 });
+
+import { assuranceWaiver } from "../../scripts/live-evidence";
+import assurance from "../../docs/acceptance/v0.8.1.json";
+it("binds the ZIP exception to the reviewed build and every remaining live path", () => {
+  const hash = assurance.evidence.productFingerprint;
+  expect(verified(assurance, "0.8.1")).toBe(false);
+  expect(assuranceWaiver(assurance, "0.8.1", hash)).toBe(true);
+  expect(assuranceWaiver(assurance, "0.8.2", hash)).toBe(false);
+  expect(assuranceWaiver(assurance, "0.8.1", "a".repeat(64))).toBe(false);
+  expect(assuranceWaiver({ ...assurance, waiver: undefined }, "0.8.1", hash)).toBe(false);
+  for (const row of assurance.evidence.live) {
+    const live = assurance.evidence.live.filter((r) => r !== row);
+    expect(
+      assuranceWaiver({ ...assurance, evidence: { ...assurance.evidence, live } }, "0.8.1", hash),
+    ).toBe(false);
+  }
+});

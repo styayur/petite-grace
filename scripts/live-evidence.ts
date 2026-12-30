@@ -40,3 +40,44 @@ export function verified(record: RecordOfAcceptance | null, version: string) {
     )
   );
 }
+
+// One owner decision for a single reviewed build. Never report it as full live verification.
+export function assuranceWaiver(
+  record:
+    | (RecordOfAcceptance & {
+        waiver?: { scope: string; decision: string; authorizedBy: string; date: string };
+        evidence?: { productFingerprint?: string };
+      })
+    | null,
+  version: string,
+  fingerprint: string,
+) {
+  const waiver = record?.waiver;
+  const rows = record?.evidence?.live;
+  const checks = [...foundation, "palette", "archive", "resume", "upgrade"];
+  return (
+    version === "0.8.1" &&
+    record?.version === version &&
+    record.realPlatform === "partial" &&
+    waiver?.decision === "WAIVED" &&
+    waiver.scope === "extension-zip-live-and-cross-runtime-migration" &&
+    waiver.authorizedBy === "repository owner" &&
+    waiver.date === "2026-12-31" &&
+    record.evidence?.sourceCommit === "b099402e8dc006916e19ffe374a600ffb4ae22b5" &&
+    fingerprint === "d70043748276e2d0098e3113658b83c96c1f7e908f8d6a0141829f7c6e60e568" &&
+    record.evidence.productFingerprint === fingerprint &&
+    Array.isArray(rows) &&
+    rows.length === checks.length &&
+    checks.every((check) =>
+      rows.some(
+        (row) =>
+          row?.runtime === "userscript" &&
+          row.check === check &&
+          row.status === "PASS" &&
+          row.date === waiver.date &&
+          row.browser?.trim() &&
+          row.observation?.trim(),
+      ),
+    )
+  );
+}

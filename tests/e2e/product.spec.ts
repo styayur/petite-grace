@@ -29,6 +29,12 @@ test("built IIFE remains silent, respects editing, restores focus and closes on 
     await expect(host).not.toHaveAttribute("data-view", /.+/);
   }
   await page.locator("button").focus();
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { altKey: true, key: "g", code: "KeyG", bubbles: true }),
+    ),
+  );
+  await expect(host).not.toHaveAttribute("data-view", /.+/);
   const times: number[] = [];
   for (let i = 0; i < 100; i++) {
     const before = await page.evaluate(() => performance.now());

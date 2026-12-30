@@ -39,7 +39,7 @@ for (const file of trackedFiles) {
   zipEntries[file] = new Uint8Array(fs.readFileSync(file));
 }
 zipEntries["petite-grace.user.js"] = new Uint8Array(userscript);
-const sourceZip = zipSync(zipEntries, { level: 9 });
+const sourceZip = zipSync(zipEntries, { level: 9, mtime: new Date(2000, 0, 1) });
 const sourceAsset = path.join(artifactDir, `petite-grace-v${version}-source.zip`);
 fs.writeFileSync(sourceAsset, sourceZip);
 
@@ -54,6 +54,17 @@ if (!acceptanceSource) {
   throw new Error(`Acceptance record missing for ${version}; run npm run acceptance first`);
 }
 const acceptance = JSON.parse(fs.readFileSync(acceptanceSource, "utf8"));
+const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+if (acceptance.sourceCommit !== head) throw new Error("Run acceptance on this commit first");
+if (
+  !fs
+    .readFileSync("CHANGELOG.md", "utf8")
+    .split("\n")
+    .some(
+      (line) => line.startsWith("## " + version + " ") || line.startsWith("## [" + version + "]"),
+    )
+)
+  throw new Error("Changelog mismatch");
 if (acceptance.version !== version) {
   throw new Error(
     `Acceptance version mismatch: expected ${version}, received ${acceptance.version}`,
@@ -62,6 +73,10 @@ if (acceptance.version !== version) {
 const acceptanceAsset = path.resolve(`artifacts/acceptance-${version}.json`);
 fs.writeFileSync(acceptanceAsset, `${JSON.stringify(acceptance, null, 2)}\n`);
 
+if (!header.toString().includes("@version      " + version + "\n"))
+  throw new Error("Metadata mismatch");
+if (process.env.RELEASE_TAG && process.env.RELEASE_TAG !== "v" + version)
+  throw new Error("Tag mismatch");
 const hashTargets = [userAsset, metaAsset, sourceAsset, acceptanceAsset];
 const sums = hashTargets.map((file) => {
   const digest = createHash("sha256").update(fs.readFileSync(file)).digest("hex");

@@ -1,14 +1,17 @@
 # Changelog
 
-## 0.6.0-alpha.1 · Silhouette (unreleased)
+## [0.6.0] · Silhouette
 
-- Silent launch, keyboard palette and local focus recovery. Alt+G opens commands and Alt+Shift+G opens the workspace.
+- Keep the native course quiet until Alt+G opens commands or Alt+Shift+G opens the workspace. Restore focus when dismissed and clear the workspace on route changes.
 
-## 0.5.0-rc.4 · Foundation (unreleased)
+## [0.5.0] · Foundation
 
-- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit.
+- Read the tenant course tree in platform order. Hide the transport root, retain empty folders and distinguish downloadable files from preview-only resources. Wait for resource selection on multi-file course pages.
+- Attach video playback only after the saved position is available.
 
-All notable changes are recorded here. The project follows semantic versioning for release tags.
+- Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit. Require explicit permission for downloads and versioned live evidence for stable builds.
+
+All notable changes are recorded here. Release versions follow ZeroVer.
 
 ## [0.5.0-rc.3] - 2026-12-03
 

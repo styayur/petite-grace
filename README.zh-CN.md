@@ -2,9 +2,11 @@
 
 在小雅教学平台（`*.ai-augmented.com`）阅读课件、观看视频、标注并复习。用户脚本仅处理你已获授权访问的课程资源。
 
-[下载 v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [English](README.md)
+[安装 0.5.0](https://github.com/styayur/petite-grace/releases/download/v0.5.0/petite-grace.user.js) · [发行说明](docs/releases/v0.5.0.md) · [English](README.md)
 
-**候选版。** 真实小雅平台验收仍为 `NOT_VERIFIED`。
+Foundation 在 Chrome for Testing 的一门真实课程中完成脚本注入验收。脚本管理器安装和升级仍待单独验证。自动更新跟随 GitHub 最新稳定版。
+
+[架构设计](docs/architecture/0007-foundation.md) · [更新日志](CHANGELOG.md)
 
 ![课程阅读工作区](docs/assets/screenshots/workspace.png)
 
@@ -32,7 +34,7 @@
 ## 开发
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run test
 npm run test:e2e
@@ -45,7 +47,7 @@ npm run build
 
 - 登录凭证只在当前页面会话中临时使用，不写入日志、导出文件或 IndexedDB。
 - 外部 AI 请求必须由用户显式启用，并且只发送当前题目或明确选择的最小上下文。
-- 开发版的 API Key 仅保存在当前页面内存，默认不进入数据导出。
+- 外部服务的 API Key 仅保存在当前页面内存，默认不进入数据导出。
 - 第三方课件预览默认关闭。
 - 详见 [PRIVACY.md](PRIVACY.md) 与 [SECURITY.md](SECURITY.md)。
 

@@ -10,6 +10,7 @@ const userscriptHeader = `// ==UserScript==
 // @license      AGPL-3.0-only
 // @source       https://github.com/styayur/petite-grace/archive/${execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()}.zip
 // @version      ${pkg.version}
+${pkg.version.includes("-") ? "// @updateURL    none" : "// @updateURL    https://github.com/styayur/petite-grace/releases/latest/download/petite-grace.meta.js\n// @downloadURL  https://github.com/styayur/petite-grace/releases/latest/download/petite-grace.user.js"}
 // @description  Lightweight course companion for Xiaoya learning platform
 // @match        https://*.ai-augmented.com/*
 // @icon         https://www.ai-augmented.com/static/logo3.1dbbea8f.png

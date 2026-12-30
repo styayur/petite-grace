@@ -28,6 +28,7 @@ export function start() {
     binding = getKey();
   let focus: HTMLElement | null = null;
   function close() {
+    sessionKeys.clear();
     render(null, root);
     adapter?.dispose();
     adapter = undefined;
@@ -86,6 +87,7 @@ export function start() {
     if (e.target === dialog) close();
   });
   function keydown(event: KeyboardEvent) {
+    if (!event.isTrusted || event.defaultPrevented) return;
     const view = shortcut(event, binding, dialog.open);
     if (!view) return;
     event.preventDefault();

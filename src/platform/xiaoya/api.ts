@@ -36,12 +36,19 @@ export function getCourseIdFromLocation(location: Pick<Location, "pathname">): s
   return COURSE_PATH_PATTERN.exec(location.pathname)?.[1] ?? null;
 }
 
-export function readSessionToken(cookieSource: string): string | null {
-  for (const part of cookieSource.split(";")) {
+export function readSessionToken(cookieSource: string, hostname = ""): string | null {
+  const parts = cookieSource.split(";");
+  const tenantKey = "WT-prd-access-token";
+  const key =
+    hostname === "whut.ai-augmented.com" &&
+    parts.some((part) => part.trimStart().startsWith(tenantKey + "="))
+      ? tenantKey
+      : "prd-access-token";
+  for (const part of parts) {
     const [name, ...rest] = part.trim().split("=");
-    if (name === "prd-access-token") {
+    if (name === key) {
       try {
-        return decodeURIComponent(rest.join("="));
+        return decodeURIComponent(rest.join("=")) || null;
       } catch {
         return null;
       }
@@ -128,8 +135,11 @@ export class XiaoyaApiClient implements CourseAdapter {
     return getCourseIdFromLocation(this.location);
   }
 
+  getResourceId() {
+    return new URLSearchParams((this.location as Partial<Location>).search ?? "").get("resourceId");
+  }
   private getSessionToken(): string | null {
-    return readSessionToken(this.cookieSource());
+    return readSessionToken(this.cookieSource(), this.location.hostname);
   }
 
   private sameOrigin(path: string): string {
@@ -176,19 +186,22 @@ export class XiaoyaApiClient implements CourseAdapter {
     const visit = visitEnvelope.data as XiaoyaVisitData;
     const courseSiteId = visit?.site_id ? String(visit.site_id) : null;
 
-    let resourceEnvelope = await this.requestJson(
-      `/api/jx-iresource/resource/queryCourseResources?group_id=${encodeURIComponent(courseId)}`,
-    );
+    const route =
+      this.location.hostname === "whut.ai-augmented.com"
+        ? "queryCourseResources/v2"
+        : "queryCourseResources";
+    const resourcePath =
+      "/api/jx-iresource/resource/" + route + "?group_id=" + encodeURIComponent(courseId);
+    let resourceEnvelope = await this.requestJson(resourcePath);
     if (String(resourceEnvelope.code) === "50007" && courseSiteId) {
       const access = await this.requestJson(
         `/api/jx-iresource/group/access/authorization?site_id=${encodeURIComponent(courseSiteId)}&role_type=4`,
       );
       const accessToken = asEnvelope(access).data as { access_group_token?: string } | undefined;
       if (accessToken?.access_group_token) {
-        resourceEnvelope = await this.requestJson(
-          `/api/jx-iresource/resource/queryCourseResources?group_id=${encodeURIComponent(courseId)}`,
-          { headers: { "X-Course-Access": accessToken.access_group_token } },
-        );
+        resourceEnvelope = await this.requestJson(resourcePath, {
+          headers: { "X-Course-Access": accessToken.access_group_token },
+        });
       }
     }
     if (!resourceEnvelope.success) {
@@ -295,7 +308,10 @@ export class XiaoyaApiClient implements CourseAdapter {
     intent: ResourceAccessIntent = "preview",
   ): Promise<AuthorizedResource> {
     if (this.sessionChanged()) throw new XiaoyaApiError("SESSION_CHANGED", "登录已变化", 401);
-    if (intent === "download" && resource.downloadAllowed === false)
+    if (
+      intent === "download" &&
+      (resource.downloadAllowed === false || (!resource.quoteId && !resource.downloadAllowed))
+    )
       throw new ResourceAccessError("DOWNLOAD_NOT_PERMITTED", "仅允许预览", 403);
     if (resource.url && !(intent === "download" && resource.quoteId)) {
       return authorizedResourceFromUrl({
@@ -341,7 +357,10 @@ export class XiaoyaApiClient implements CourseAdapter {
     if (data?.is_encryption && data.is_encryption !== "0" && data.is_encryption !== 0) {
       rawUrl = decryptXiaoyaFileUrl(rawUrl);
     }
-    const previewOnly = downloadPermission(data) === false;
+    const permission = downloadPermission(data);
+    const previewOnly =
+      permission === false ||
+      (intent === "download" && permission !== true && resource.downloadAllowed !== true);
     const authorized = authorizedResourceFromUrl({
       rawUrl,
       intent,

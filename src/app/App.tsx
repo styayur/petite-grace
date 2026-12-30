@@ -254,14 +254,18 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
     if (!course || selectedResourceId) return;
     const firstChapter = course.rootChapterIds[0] ?? null;
     setActiveChapterId(firstChapter);
+    const requested = adapter.getResourceId?.();
+    const current = course.resources.find((r) => r.id === requested);
+    if (!current && adapter.getResourceId && course.resources.length > 1) return;
     const firstResource =
+      current ??
       course.resources.find((resource) => resource.chapterId === firstChapter) ??
       course.resources[0];
     if (firstResource) {
       setSelectedResourceId(firstResource.id);
       setActiveChapterId(firstResource.chapterId ?? firstChapter);
     }
-  }, [course, selectedResourceId]);
+  }, [course, selectedResourceId, adapter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -670,6 +674,7 @@ export function App({ adapter, initialCourse, initialAction, onClose }: AppProps
               <button
                 class="pg-button pg-button-subtle"
                 type="button"
+                disabled={selectedResource.downloadAllowed === false}
                 onClick={() => void downloadResource(selectedResource)}
               >
                 <DownloadIcon /> 下载

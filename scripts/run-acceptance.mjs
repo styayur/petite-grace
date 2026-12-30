@@ -1,9 +1,12 @@
-import { spawnSync } from "node:child_process";
+import { productFingerprint } from "./product.mjs";
+import { verified } from "./live-evidence.ts";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const steps = [
+  { key: "format", command: "npm", args: ["run", "format:check"] },
   { key: "typecheck", command: "npm", args: ["run", "typecheck"] },
   { key: "unitIntegration", command: "npm", args: ["run", "test"] },
   { key: "e2e", command: "npm", args: ["run", "test:e2e"] },
@@ -22,15 +25,28 @@ for (const step of steps) {
   results[step.key] = result.status === 0 ? "passed" : "failed";
 }
 
-const realPlatform = process.env.PG_REAL_PLATFORM ?? "not_verified";
+const file = "docs/acceptance/v" + pkg.version + ".json";
+const record = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+const fingerprint = productFingerprint();
+const realPlatform =
+  verified(record, pkg.version) && record.evidence.productFingerprint === fingerprint
+    ? "verified"
+    : "not_verified";
 const automatedPassed = Object.values(results).every((value) => value === "passed");
-const releaseGate = automatedPassed && realPlatform === "verified" ? "ready" : "blocked";
+const releaseGate =
+  !pkg.version.includes("-") && automatedPassed && realPlatform === "verified"
+    ? "ready"
+    : "blocked";
 const blockers = [];
+if (pkg.version.includes("-")) blockers.push("prerelease-version");
 if (!automatedPassed) blockers.push("automated-verification");
 if (realPlatform !== "verified") blockers.push("real-platform-acceptance");
 
 const acceptance = {
   version: pkg.version,
+  sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  productFingerprint: fingerprint,
+  format: results.format,
   typecheck: results.typecheck,
   unit: results.unitIntegration,
   integration: results.unitIntegration,

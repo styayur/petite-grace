@@ -83,6 +83,7 @@ export interface CourseSnapshot {
 
 export interface CourseAdapter {
   getCourseId(): string | null;
+  getResourceId?(): string | null;
   loadCourse(courseId: string): Promise<CourseSnapshot>;
   resolveResourceUrl(resource: ResourceRecord, intent?: ResourceAccessIntent): Promise<string>;
   resolveVideoPlayback?(resource: ResourceRecord): Promise<AuthorizedPlayback>;

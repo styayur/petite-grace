@@ -2,9 +2,9 @@
 
 在小雅教学平台（`*.ai-augmented.com`）阅读课件、观看视频、标注并复习。用户脚本仅处理你已获授权访问的课程资源。
 
-[安装 0.6.0](https://github.com/styayur/petite-grace/releases/download/v0.6.0/petite-grace.user.js) · [发行说明](docs/releases/v0.6.0.md) · [English](README.md)
+[安装 0.7.0](https://github.com/styayur/petite-grace/releases/download/v0.7.0/petite-grace.user.js) · [发行说明](docs/releases/v0.7.0.md) · [English](README.md)
 
-Silhouette 在 Chrome for Testing 的一门真实课程中完成脚本注入验收。脚本管理器安装和升级仍待单独验证。自动更新跟随 GitHub 最新稳定版。
+Archivum 在 Chrome for Testing 的一门真实课程中完成脚本注入验收。脚本管理器安装和升级仍待单独验证。自动更新跟随 GitHub 最新稳定版。
 
 [架构设计](docs/architecture/0007-foundation.md) · [更新日志](CHANGELOG.md)
 
@@ -30,6 +30,14 @@ Silhouette 在 Chrome for Testing 的一门真实课程中完成脚本注入验�
 - 本地优先的复习卡片与简单 SM-2 风格调度
 - Shadow DOM UI 隔离，不覆盖宿主页面全局样式
 - 默认不上传课程内容，不保存登录 Cookie，不把 Bearer Token 附加到外域下载地址
+
+## 课程归档与资料库
+
+按 Alt+G，选择「下载与归档」。默认采用平台顺序与 ZIP 分卷。开始前核对勾选范围。每卷可含 64 MiB 文件数据，较大的文件可选择原文件并指定目录。浏览器接管下载后请自行确认落盘。关闭页面会中断任务，重新打开后可手动恢复。已保存的卷会跳过，未完成的文件从头开始。
+
+按需建立索引，再次打开时按新增、更新、移动或改名筛选。仅预览文件不可下载。解压后在目录内执行 `sha256sum -c _Grace/checksums.sha256`。
+
+[归档设计](docs/architecture/0008-archives.md) · [课程归档](docs/assets/screenshots/archive.png) · [资料库](docs/assets/screenshots/library.png)
 
 ## 开发
 

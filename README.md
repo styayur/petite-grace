@@ -2,9 +2,11 @@
 
 Read course files, watch lectures and turn highlights into review cards on Xiaoya (`*.ai-augmented.com`). The userscript works with resources you already have permission to access.
 
-[Download v0.5.0-rc.3](https://github.com/styayur/petite-grace/releases/tag/v0.5.0-rc.3) · [简体中文](README.zh-CN.md)
+[Install 0.6.0](https://github.com/styayur/petite-grace/releases/download/v0.6.0/petite-grace.user.js) · [Release notes](docs/releases/v0.6.0.md) · [简体中文](README.zh-CN.md)
 
-**Release candidate.** Live Xiaoya acceptance remains `NOT_VERIFIED`. Check the [browser matrix](docs/compatibility/browser-matrix.md) before use.
+Silhouette passed live checks in one course using script injection in Chrome for Testing. Manager installation and upgrades still need separate verification. Automatic updates follow GitHub’s latest stable release.
+
+[Architecture](docs/architecture/0007-foundation.md) · [Changelog](CHANGELOG.md)
 
 ![Course workspace](docs/assets/screenshots/workspace.png)
 
@@ -12,20 +14,20 @@ Read course files, watch lectures and turn highlights into review cards on Xiaoy
 
 1. Install Tampermonkey, ScriptCat or a compatible Chromium userscript manager.
 2. Install `petite-grace.user.js` from the release above.
-3. Sign in to Xiaoya, open a course and select Petite Grace at the bottom right.
+3. Sign in to Xiaoya, open a course and press Alt+G for commands or Alt+Shift+G for the workspace. Escape closes the panel. Use the script manager menu to change a conflicting shortcut.
 
 Search PDFs, resume MP4/HLS playback or preview basic PPTX layouts. Animations, SmartArt, complex charts, equations and substituted fonts may render differently. Add notes and highlights to revisit in the [review workspace](docs/assets/screenshots/review.png).
 
 ## Privacy
 
-External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. In development builds, keys stay in page-session memory and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
+External AI assistance requires explicit opt-in and your own provider key. Only the current question or selected context is sent. Provider keys stay in page-session memory and are excluded from normal exports. Third-party document previews are off by default. Session credentials are temporary and never sent with external downloads.
 
 [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Provider settings](docs/assets/screenshots/ai-settings.png)
 
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run test
 npm run test:e2e

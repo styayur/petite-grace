@@ -45,6 +45,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run acceptance
       - run: npm run release:assets
+      - name: Check acceptance and version before publishing a stable tag
+        run: |
+          if [[ "$RELEASE_TAG" != *-* ]]; then
+            jq -e '.releaseGate == "ready"' "artifacts/acceptance-${RELEASE_TAG#v}.json"
+          fi
       - name: Stage checked files
         run: |
           mkdir bundle
@@ -121,7 +126,9 @@ jobs:
           VERSION="${RELEASE_TAG#v}"
           flags=()
           if ! jq -e '.releaseGate == "ready"' "artifacts/acceptance-${VERSION}.json" >/dev/null; then
-            flags+=(--prerelease)
+            flags+=(--prerelease --latest=false)
+          else
+            flags+=(--latest)
           fi
           gh release create "${RELEASE_TAG}" --verify-tag \
             "artifacts/petite-grace.user.js" \

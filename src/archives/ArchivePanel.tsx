@@ -107,7 +107,8 @@ export function ArchivePanel({
     setChapter("");
   };
   const chosen = visible.filter((e) => selected.has(e.id));
-  const eligible = chosen.filter((e) => e.available && (e.size ?? 0) <= LIMIT);
+  const streaming = dir && !prefs.zip && !!chooseDirectory;
+  const eligible = chosen.filter((e) => e.available && (streaming || (e.size ?? 0) <= LIMIT));
   const total = eligible.reduce((a, e) => a + (e.size ?? 0), 0);
   const unknown = eligible.filter((e) => e.size == null).length;
   const update = (ids: string[], mode: "add" | "remove" | "invert" = "add") => {
@@ -128,7 +129,7 @@ export function ArchivePanel({
     setStars(next);
   };
   const begin = async (entries: Entry[]) => {
-    if (busy || !entries.length) return;
+    if (run.current || busy || !entries.length) return;
     const runner = (run.current = new ArchiveRun());
     setBusy(true);
     setPaused(false);
@@ -137,6 +138,35 @@ export function ArchivePanel({
     setTargets(entries);
     try {
       const folder = dir && chooseDirectory ? await chooseDirectory.call(window) : null;
+      const createWriter = async (name: string) => {
+        if (!folder) throw new Error();
+        try {
+          await folder.getFileHandle(name);
+          throw new DOMException("文件已存在", "InvalidModificationError");
+        } catch (error) {
+          if ((error as Error).name !== "NotFoundError") throw error;
+        }
+        const handle = await folder.getFileHandle(name, { create: true });
+        const removeEmpty = async () => {
+          const current = await folder.getFileHandle(name);
+          if ((await current.isSameEntry(handle)) && (await current.getFile()).size === 0)
+            await folder.removeEntry(name);
+        };
+        try {
+          const writer = await handle.createWritable();
+          return new WritableStream<Uint8Array>({
+            write: (chunk) => writer.write(chunk as Uint8Array<ArrayBuffer>),
+            close: () => writer.close(),
+            abort: async () => {
+              await writer.abort().catch(() => {});
+              await removeEmpty().catch(() => {});
+            },
+          });
+        } catch (error) {
+          await removeEmpty().catch(() => {});
+          throw error;
+        }
+      };
       const execute = async () => {
         const resources = new Map(course.resources.map((r) => [r.id, r]));
         const date = new Date().toISOString();
@@ -159,27 +189,14 @@ export function ArchivePanel({
             if (!adapter.openDownload) throw new Error("当前环境无法下载");
             return adapter.openDownload(r, signal);
           },
+          createWriter: folder ? createWriter : undefined,
           save: async (name, blob) => {
             if (!folder) {
               saveBlob(blob, name);
               return false;
             }
-            try {
-              await folder.getFileHandle(name);
-              throw new Error("文件已存在");
-            } catch (error) {
-              if ((error as Error).name !== "NotFoundError") throw error;
-            }
-            const handle = await folder.getFileHandle(name, { create: true });
-            const writer = await handle.createWritable();
-            try {
-              await writer.write(blob);
-              await writer.close();
-              return true;
-            } catch (err) {
-              await writer.abort().catch(() => {});
-              throw err;
-            }
+            await blob.stream().pipeTo(await createWriter(name));
+            return true;
           },
           notify: setEvent,
           persist,
@@ -233,6 +250,12 @@ export function ArchivePanel({
       setSaving(false);
     }
   };
+  const expected = targets.reduce((sum, e) => sum + (e.size ?? 0), 0);
+  const uncertain = targets.some((e) => e.size == null);
+  const eta =
+    event && event.average > 0 && !uncertain && expected > event.loaded && event.phase === "下载中"
+      ? Math.ceil((expected - event.loaded) / event.average)
+      : null;
   const summary = event && (
     <div class="pg-transfer" role="status">
       <strong>
@@ -245,10 +268,15 @@ export function ArchivePanel({
         {targets.length - results.length}
       </div>
       <div>
-        {fmt(event.loaded)} / {unknown ? "总量未知" : fmt(total)}　{fmt(event.speed)}/s　平滑{" "}
+        {event.transferred > event.loaded && "含重试传输 " + fmt(event.transferred) + "　"}
+        {fmt(event.loaded)} / {uncertain ? "总量未知" : fmt(expected)}　{fmt(event.speed)}/s　平滑{" "}
         {fmt(event.average)}/s　耗时 {Math.round(event.seconds)} 秒　
-        {busy && event.average && !unknown && total > event.loaded
-          ? "预计剩余 " + Math.ceil((total - event.loaded) / event.average) + " 秒"
+        {eta
+          ? "预计剩余 " +
+            eta +
+            " 秒 · 约 " +
+            new Date(Date.now() + eta * 1000).toLocaleTimeString() +
+            " 完成"
           : busy
             ? "正在估算"
             : ""}
@@ -434,7 +462,7 @@ export function ArchivePanel({
               <small>
                 {!e.available
                   ? "不可下载"
-                  : (e.size ?? 0) > LIMIT
+                  : !streaming && (e.size ?? 0) > LIMIT
                     ? "超过 64 MiB"
                     : changes.get(e.id)?.join(" · ")}
               </small>
@@ -510,7 +538,8 @@ export function ArchivePanel({
           )}
         </footer>
         <small>
-          单文件上限 64 MiB。关闭会中断当前卷，恢复时重新下载未保存的文件。请核对浏览器下载记录。
+          ZIP 和浏览器下载单文件上限 64
+          MiB。大文件可选原文件并指定目录。关闭会中断当前卷，请核对下载记录。
         </small>
       </section>
     </div>

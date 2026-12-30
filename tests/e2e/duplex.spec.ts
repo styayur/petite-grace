@@ -31,7 +31,20 @@ test("loads the shipped MV3 ZIP and coordinates with injected userscript", async
     });
   let context = await launch();
   try {
-    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+    const worker = await test.step("Start the packaged MV3 background worker", async () => {
+      const matches = (w: { url(): string }) =>
+        /^chrome-extension:\/\/[a-p]{32}\/worker\.js$/.test(w.url());
+      const running = context.serviceWorkers().find(matches);
+      if (running) return running;
+      try {
+        return await context.waitForEvent("serviceworker", { predicate: matches, timeout: 12000 });
+      } catch (cause) {
+        throw new Error(
+          "Petite Grace MV3 worker did not start. Install full Chromium with npx playwright install chromium. Verify extension loading is allowed and inspect worker.js startup errors. Headless Shell cannot load this extension.",
+          { cause },
+        );
+      }
+    });
     expect(worker.url()).toMatch(/^chrome-extension:.*worker.js$/);
     const options = await context.newPage();
     await options.goto(worker.url().replace("worker.js", "options.html"));
@@ -87,6 +100,7 @@ test("loads the shipped MV3 ZIP and coordinates with injected userscript", async
     await expect(root).not.toHaveAttribute("data-view", /.+/);
     await page.addScriptTag({ path: "dist/petite-grace.user.js" });
     await expect(root).toHaveCount(1);
+    await expect(root).toHaveAttribute("data-runtime", "extension");
     expect(calls).toEqual([]);
     await page.keyboard.press("Alt+g");
     await expect(root).toHaveAttribute("data-view", "palette");
@@ -142,6 +156,7 @@ test("loads the shipped MV3 ZIP and coordinates with injected userscript", async
         )?.backendDOMNodeId;
       };
       await target.keyboard.press("Alt+g");
+      await expect(target.locator("#petite-grace-root")).toHaveAttribute("data-view", "palette");
       await target.keyboard.insertText("下载与归档");
       await target.keyboard.press("Enter");
       return async (name: string) => {

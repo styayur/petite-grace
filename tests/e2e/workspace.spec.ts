@@ -158,3 +158,39 @@ test("persists and removes a PDF bookmark", async ({ page }) => {
   await page.getByRole("button", { name: "移除", exact: true }).click();
   await expect(saved).toHaveCount(0);
 });
+
+test("an explicit right-hand PDF page survives a same-row jump and immediate navigation after reload", async ({
+  page,
+}) => {
+  await page.goto("/tests/harness/");
+  await page.getByLabel("PDF 页面布局").selectOption("double");
+  const input = page.getByLabel("跳转页码");
+  for (const n of ["4", "6"]) {
+    await input.fill(n);
+    await input.press("Enter");
+    await expect(input).toHaveValue(n);
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const db = await new Promise<IDBDatabase>((resolve, reject) => {
+            const req = indexedDB.open("petite-grace");
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          try {
+            return await new Promise<number[]>((resolve, reject) => {
+              const req = db.transaction("readingStates").objectStore("readingStates").getAll();
+              req.onsuccess = () => resolve(req.result.map((s) => s.page));
+              req.onerror = () => reject(req.error);
+            });
+          } finally {
+            db.close();
+          }
+        }),
+      )
+      .toContain(Number(n));
+    await page.reload();
+    await expect(input).toHaveValue(n);
+    await expect(page.getByLabel("PDF 页面布局")).toHaveValue("double");
+  }
+});

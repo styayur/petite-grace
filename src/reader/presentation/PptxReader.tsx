@@ -1,3 +1,4 @@
+import { useReadingProgress } from "../progress";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CourseAdapter, ResourceRecord } from "../../course/types";
 import { readingRepository } from "../../storage/repositories";
@@ -94,8 +95,6 @@ export function PptxReader({ resource, adapter, onDownload, onNotify }: PptxRead
   const [containerWidth, setContainerWidth] = useState(900);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [restored, setRestored] = useState(false);
-  const saveTimerRef = useRef<number | null>(null);
-  const suppressScrollTrackingUntilRef = useRef(0);
   const docId = documentId(resource);
 
   const scale = useMemo(() => {
@@ -139,7 +138,6 @@ export function PptxReader({ resource, adapter, onDownload, onNotify }: PptxRead
         parsed = parsePptx(bytes);
         setDocumentModel(parsed);
         if (saved) {
-          suppressScrollTrackingUntilRef.current = Date.now() + 2000;
           setLayout(saved.layout);
           setZoomMode(saved.zoomMode);
           setCustomScale(saved.scale);
@@ -174,50 +172,19 @@ export function PptxReader({ resource, adapter, onDownload, onNotify }: PptxRead
     void readingRepository.put(state).catch(() => undefined);
   };
 
-  useEffect(() => {
-    if (!restored || !documentModel || !scrollRef.current) return;
-    const restore = () => {
-      const target = scrollRef.current?.querySelector<HTMLElement>(
-        `[data-slide="${currentSlide}"]`,
-      );
-      if (target && scrollRef.current)
-        scrollRef.current.scrollTop = Math.max(0, target.offsetTop - 12);
-    };
-    const frame = requestAnimationFrame(restore);
-    return () => cancelAnimationFrame(frame);
-  }, [restored, documentModel]);
-
-  useEffect(() => {
-    if (!restored || !documentModel) return;
-    saveState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, zoomMode, scale, documentModel, restored]);
-
+  const { handleScroll, jump } = useReadingProgress(
+    scrollRef,
+    "slide",
+    restored && !!documentModel,
+    layout,
+    scale,
+    currentSlide,
+    setCurrentSlide,
+    saveState,
+  );
   const jumpToSlide = (slide: number) => {
     if (!documentModel || !scrollRef.current) return;
-    const target = clamp(Math.round(slide), 1, documentModel.slides.length);
-    setCurrentSlide(target);
-    const element = scrollRef.current.querySelector<HTMLElement>(`[data-slide="${target}"]`);
-    if (element)
-      scrollRef.current.scrollTo({ top: Math.max(0, element.offsetTop - 12), behavior: "smooth" });
-  };
-
-  const handleScroll = () => {
-    const root = scrollRef.current;
-    if (!root || !documentModel || !restored || Date.now() < suppressScrollTrackingUntilRef.current)
-      return;
-    let slide = 1;
-    let best = Number.POSITIVE_INFINITY;
-    for (const element of Array.from(root.querySelectorAll<HTMLElement>(".pg-pptx-slide"))) {
-      const delta = Math.abs(element.offsetTop - root.scrollTop);
-      if (delta < best) {
-        best = delta;
-        slide = Number(element.dataset.slide ?? 1);
-      }
-    }
-    if (slide !== currentSlide) setCurrentSlide(slide);
-    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => saveState({ page: slide }), 450);
+    jump(clamp(Math.round(slide), 1, documentModel.slides.length));
   };
 
   if (loading) {

@@ -91,10 +91,14 @@ test("reads exercises, keeps local status and exposes opt-in AI settings", async
   );
   await page.getByRole("button", { name: "第 2 题" }).click();
   await expect(page.getByText("平台没有提供可验证参考答案", { exact: false })).toBeVisible();
+  const consent = page.getByRole("checkbox", { name: /可向其他已启用的服务重试/ });
+  await expect(consent).not.toBeChecked();
+  await expect(page.getByText(/已有的参考答案，即使答案已折叠/)).toBeVisible();
   await page.getByRole("button", { name: "关键提示" }).click();
-  await expect(page.getByText("请先勾选本次发送同意")).toBeVisible();
+  await expect(page.getByText("请先确认发送内容和接收服务，再勾选同意")).toBeVisible();
   await page.getByRole("button", { name: "AI Provider 设置" }).click();
   await expect(page.getByRole("dialog", { name: "AI Provider 设置" })).toBeVisible();
+  await expect(page.getByText(/「发现模型」会使用密钥联系服务商，不发送题目/)).toBeVisible();
   await page.getByRole("button", { name: "关闭设置" }).click();
   await page.reload();
   await page.getByLabel("资源范围").selectOption("all");

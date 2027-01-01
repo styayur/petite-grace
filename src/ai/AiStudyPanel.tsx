@@ -28,7 +28,7 @@ export function AiStudyPanel({
 
   const run = async (nextMode: AiStudyMode) => {
     if (!consent) {
-      onNotify("请先勾选本次发送同意", "info");
+      onNotify("请先确认发送内容和接收服务，再勾选同意", "info");
       return;
     }
     if (enabled.length === 0) {
@@ -59,14 +59,14 @@ export function AiStudyPanel({
     <section class="pg-ai-panel" aria-label="AI 学习辅助">
       <div class="pg-ai-consent">
         <strong>AI 学习辅助</strong>
-        <p>只发送当前题目和你的作答，不发送 Cookie、Token、成绩或整门课程。</p>
+        <p>请求包含当前题目、选项、作答草稿和已有的参考答案，即使答案已折叠。发送前请检查草稿。</p>
         <label class="pg-checkbox">
           <input
             type="checkbox"
             checked={consent}
             onChange={(event) => setConsent((event.currentTarget as HTMLInputElement).checked)}
           />
-          允许将当前题目发送到所选 Provider
+          同意向首选服务发送上述内容，必要时可向其他已启用的服务重试
         </label>
       </div>
       {enabled.length > 0 ? (

@@ -176,7 +176,7 @@ export function AiSettingsModal({ configs, onClose, onSave, onNotify }: AiSettin
         </div>
         <footer class="pg-modal-footer">
           <span class="pg-muted">
-            只有点击“提示 / 解析 / 答案核对”并勾选本次发送同意后，才会发起外部请求。
+            「发现模型」会使用密钥联系服务商，不发送题目。只想让一家服务商接收题目时，请停用其他服务。
           </span>
           <div class="pg-toolbar">
             <button class="pg-button" type="button" onClick={onClose}>

@@ -2,7 +2,7 @@
 
 ## Reporting
 
-[Report a vulnerability privately](https://github.com/styayur/petite-grace/security/advisories/new). Include the userscript version and browser. Reports cover the latest published candidate and the current main branch. Do not include live session cookies, API keys, or private course files in an issue.
+[Report a vulnerability privately](https://github.com/styayur/petite-grace/security/advisories/new). Tell us whether you use the userscript or the Chrome extension. Include its version and your browser version. Reports cover the latest published candidate and the current main branch. Do not include live session cookies, API keys, or private course files in an issue.
 
 ## Security boundaries
 

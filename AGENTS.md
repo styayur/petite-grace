@@ -5,7 +5,7 @@
 - `src/platform/xiaoya` is the only place that knows Xiaoya API details.
 - `src/reader` owns document rendering; it must not import platform adapters.
 - `src/annotations`, `src/review`, and `src/ai` must remain usable without the Xiaoya DOM.
-- `src/entrypoints/xiaoya.user.ts` stays a thin bootstrap layer.
+- `src/entrypoints/xiaoya.user.tsx` and `src/entrypoints/extension.ts` bootstrap the shared workspace.
 - The release may be one `.user.js` file, but source must remain modular.
 
 ## Data and privacy

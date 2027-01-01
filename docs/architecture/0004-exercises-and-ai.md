@@ -1,6 +1,6 @@
 # ADR 0004: Exercises and Free AI
 
-Status: accepted
+Status: accepted for v0.4.0. [Foundation](0007-foundation.md) changed key storage in v0.5.0. See the [privacy policy](../../PRIVACY.md) for current data flows.
 
 ## Exercise boundary
 
@@ -19,13 +19,13 @@ The AI service owns consent, local caching, rate limiting, fallback and paid-mod
 
 ## Privacy and cost rules
 
-- No external request occurs without a per-question consent checkbox.
-- Prompts contain only the current question, options and user answer.
+- A question request requires the consent box to be checked. Model discovery separately contacts the configured provider.
+- The prompt includes the current question, options, the user’s draft and any available platform reference answer, including a collapsed answer.
 - Platform tokens, cookies, grades and whole-course data are excluded.
-- API keys are stored only in IndexedDB and are omitted from annotation/course exports.
+- v0.4.0 stored provider keys in IndexedDB. Since v0.5.0, the workspace keeps keys in memory and saves provider settings without them.
 - OpenRouter models whose model metadata does not show zero pricing are blocked unless the user explicitly allows paid use.
 - AI output is always labelled as AI inference, never as a platform-verified answer.
 
 ## Failure behavior
 
-Provider failures are collected and retried against another enabled provider when available. Reading, downloads and local review items remain usable with no API key.
+The service may retry the same prompt with other enabled providers. Disable other providers to restrict a question to one service. Reading, downloads and local review items remain usable with no API key.

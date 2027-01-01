@@ -1,5 +1,7 @@
 # Changelog
 
+Release versions follow [ZeroVer](docs/VERSIONING.md).
+
 ## [0.8.1] · Assurance
 
 - Group files of unknown size by measured payload. Keep course order and use the course name in ZIP filenames.
@@ -9,7 +11,6 @@
 ## [0.8.0] · Duplex
 
 - Preserve explicit PDF and slide destinations across reloads, including the right page of a spread.
-
 - Ship the shared workspace in a Chrome MV3 package and userscript, with runtime coordination, local backup and restore, and timestamped video notes.
 
 ## [0.7.0] · Archivum
@@ -24,10 +25,7 @@
 
 - Read the tenant course tree in platform order. Hide the transport root, retain empty folders and distinguish downloadable files from preview-only resources. Wait for resource selection on multi-file course pages.
 - Attach video playback only after the saved position is available.
-
 - Require exact platform origins, refresh course data on demand, remove transient URLs from cache and keep provider keys in memory. Cancel reader work on exit. Require explicit permission for downloads and versioned live evidence for stable builds.
-
-All notable changes are recorded here. Release versions follow ZeroVer.
 
 ## [0.5.0-rc.3] - 2026-12-03
 

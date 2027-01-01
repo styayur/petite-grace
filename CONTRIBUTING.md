@@ -8,5 +8,4 @@ Open an issue or a pull request. GitHub runs this repository's existing checks o
 - Changes to workflows, Actions permissions, or signing material are not auto-merged.
 - A failed, skipped, cancelled, or missing required check keeps the pull request open.
 
-No model review, special approval command, or external service is required to understand or complete that path.
-Maintainer merges use GitHubs normal squash merge after the checks above are green.
+Before submitting code, run `npm run lint`, `npm test`, `npm run test:e2e` and `npm run build`. Once the required checks pass, maintainers use GitHub’s squash merge.
